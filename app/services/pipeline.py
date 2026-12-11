@@ -19,6 +19,9 @@ from app.services.series_service import SeriesService, SeriesAssignment
 
 logger = logging.getLogger(__name__)
 
+# Effectively the whole history: legends and their angles rotate across every story told.
+RECENT_PREMISE_LIMIT = 20000
+
 
 class Pipeline:
     def __init__(self):
@@ -328,7 +331,7 @@ class Pipeline:
                 session.query(Short.premise)
                 .filter(Short.premise.isnot(None), Short.id != int(job_id))
                 .order_by(Short.created_at.desc())
-                .limit(200)
+                .limit(RECENT_PREMISE_LIMIT)
                 .all()
             )
             return [json.loads(row[0]) for row in rows if row[0]]

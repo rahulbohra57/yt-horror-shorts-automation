@@ -11,6 +11,22 @@ LEGEND_FORMAT = "legend"
 # Legends read like a told tale: to the viewer, or as a folktale about someone.
 _LEGEND_POVS = ["second_person", "third_person"]
 
+# The first telling of a legend is the classic one. When the bank runs out and a
+# legend comes back, it returns from an angle it has not been told from yet.
+FIRST_ANGLE = "classic"
+LEGEND_ANGLES = {
+    FIRST_ANGLE: "The classic telling: an ordinary person meets the legend on one ordinary night.",
+    "broke_the_rule": "The night someone knew the rule and broke it anyway, and why they did it.",
+    "kept_the_rule": "Someone who kept the rule perfectly all night, and what surviving cost them.",
+    "first_night": "How the legend began: the very first night, before anyone had a rule for it.",
+    "skeptic": "Someone who laughed at the legend and went out to prove it false.",
+    "tonight": "The legend in today's world (a phone, a night shift, a delivery ride), with its old rule unchanged.",
+    "witness": "Someone who watched it happen to another person and could not stop it.",
+    "rescue": "Someone who goes after a person the legend has already taken.",
+    "bargain": "Someone who tries to use the legend, or strike a deal with it.",
+}
+_REPEAT_ANGLES = [angle for angle in LEGEND_ANGLES if angle != FIRST_ANGLE]
+
 
 def _fresh(pool: list[str], recent_values: list[str], rng: random.Random) -> str:
     """Choose from pool, excluding as many recent values as possible (newest first wins)."""
@@ -52,7 +68,16 @@ def pick_legend_premise(niche: str, recent: list[dict] | None = None, rng: rando
         "pov": pov,
         "format": LEGEND_FORMAT,
         "ending": "",
+        "angle": pick_angle(name, recent, rng),
     }
+
+
+def pick_angle(legend_name: str, recent: list[dict], rng: random.Random | None = None) -> str:
+    """Classic the first time; after that, the angle this legend has gone longest without."""
+    told = [p.get("angle") or FIRST_ANGLE for p in recent if isinstance(p, dict) and p.get("legend") == legend_name]
+    if not told:
+        return FIRST_ANGLE
+    return _fresh(list(_REPEAT_ANGLES), told, rng or random)
 
 
 def legend_details(premise: dict) -> dict | None:
@@ -103,6 +128,7 @@ def describe_premise(premise: dict, include_ending: bool = True) -> str:
             f"* The lore: {legend['lore']}",
             f"* The rule people pass on: {legend['rule']}",
             f"* Narration: {_BANK['pov'][premise['pov']]}",
+            f"* Angle: {LEGEND_ANGLES.get(premise.get('angle') or FIRST_ANGLE, LEGEND_ANGLES[FIRST_ANGLE])}",
             "* Protagonist: one ordinary person who belongs where this legend is told, with a "
             "local name and one concrete detail. Keep the legend's own details accurate.",
         ])

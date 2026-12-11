@@ -510,8 +510,9 @@ class GeminiStoryEngine:
             )
         if legend:
             lore_line = (
-                "* Within the first 30 words, say plainly what this is and where the legend is told, "
-                "then state the rule people pass on."
+                "* Within the first 30 words, make clear what this is and where it is told, woven into the "
+                "telling (In Japan, they warn children about...), never announced (This is the legend of...). "
+                "Then state the rule people pass on."
             )
             lore_beat = (
                 "2. **The lore (next 2 or 3 sentences):** What it is, where it is told, and the rule."

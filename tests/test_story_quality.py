@@ -12,9 +12,12 @@ from app.services.gemini_story_engine import (
 )
 from app.services.premise_bank import (
     _BANK,
+    FIRST_ANGLE,
+    LEGEND_ANGLES,
     LEGENDS,
     describe_premise,
     legends_for,
+    pick_angle,
     pick_original_premise,
     pick_premise,
 )
@@ -296,3 +299,54 @@ def test_prompt_asks_for_a_retold_legend_with_payoff_title_and_packaging():
     assert "170 to 190 words" in prompt
     assert "hook_card_accent" in prompt and "description_teaser" in prompt
     assert "comment_question" in prompt and "search_tags" in prompt
+
+
+def test_bank_spans_the_world_and_every_niche():
+    assert len(LEGENDS) == 350
+    assert len({legend["origin"] for legend in LEGENDS}) >= 100
+    for niche in ["horror", "mystery", "paranormal", "twist_endings", "psychological",
+                  "supernatural", "slasher", "folk_horror"]:
+        assert len(legends_for(niche)) >= 50
+
+
+def test_bank_keeps_out_reference_legends_and_copyrighted_characters():
+    names = {legend["name"].lower() for legend in LEGENDS}
+    for banned in ["strigoi", "teke teke", "slender man", "jeff the killer", "skinwalker"]:
+        assert banned not in names
+
+
+def test_first_telling_of_a_legend_is_classic():
+    assert pick_angle("Banshee", [{"legend": "Kappa", "angle": "skeptic"}]) == FIRST_ANGLE
+
+
+def test_retold_legend_never_repeats_an_angle_until_all_are_used():
+    rng = random.Random(5)
+    history = [{"legend": "Banshee", "angle": FIRST_ANGLE}]
+    seen = set()
+    for _ in range(len(LEGEND_ANGLES) - 1):
+        angle = pick_angle("Banshee", history, rng)
+        assert angle != FIRST_ANGLE and angle not in seen
+        seen.add(angle)
+        history.insert(0, {"legend": "Banshee", "angle": angle})
+    # every angle used: the one this legend went longest without comes back
+    assert pick_angle("Banshee", history, rng) == history[-2]["angle"]
+
+
+def test_stories_saved_before_angles_count_as_classic():
+    assert pick_angle("Banshee", [{"legend": "Banshee"}]) != FIRST_ANGLE
+
+
+def test_premise_tells_the_writer_its_angle():
+    premise = pick_premise("folk_horror", [], random.Random(2))
+    assert premise["angle"] == FIRST_ANGLE
+    assert LEGEND_ANGLES[FIRST_ANGLE] in describe_premise(premise)
+    premise["angle"] = "skeptic"
+    assert LEGEND_ANGLES["skeptic"] in describe_premise(premise)
+    del premise["angle"]
+    assert LEGEND_ANGLES[FIRST_ANGLE] in describe_premise(premise)
+
+
+def test_history_window_covers_the_whole_bank_many_times():
+    from app.services.pipeline import RECENT_PREMISE_LIMIT
+    # a 4-part series stores its legend four times, so leave plenty of room
+    assert RECENT_PREMISE_LIMIT >= len(LEGENDS) * 4 * len(LEGEND_ANGLES)
