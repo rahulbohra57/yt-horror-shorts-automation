@@ -49,9 +49,10 @@
       "\"We can be together now.\""
     ],
     "ctas": [
-      "Share this with someone brave enough to watch it alone tonight. New horror drops every single day.",
-      "Follow for a new horror story every night. Sleep well.",
-      "New horror every day. Subscribe so you never miss one. We will be waiting."
+      "Would you have survived it? Tell me below.",
+      "Follow. Another legend tomorrow night.",
+      "Which rule would you have broken? Tell me below.",
+      "Follow for one more tale before you sleep."
     ],
     "script_templates": [
       "Every night at exactly {time}, {character} got a message from {dead_person}. Short. Direct. Like nothing had changed. The problem? {dead_person} had been dead for {timeframe}. At first, {character} assumed someone had the old number. A sick prank. But the messages got specific. Only {dead_person} could know these things. {secret_message} {character} went completely still. Heart pounding. Nobody alive knew that. Not one person. {tense_action}. The room felt different suddenly. Smaller. Colder. {discovery}. {character} moved toward it slowly. Every step heavier than the last. Hands already shaking. Picked it up. {discovery_detail}. Could not breathe. Could not think. Then the phone lit up one final time. One last message. {final_message} The lights cut out. All at once. The phone screen came on by itself in the dark. Its light crawled across the wall and stopped at the bedroom door. Something was standing there. Perfectly still. Not breathing. {horror_detail} Then the whisper came. Right against their ear. {closing_line} {cta}",
@@ -85,9 +86,10 @@
       "The case was solved twenty years ago. By the wrong person."
     ],
     "ctas": [
-      "Follow for a new mystery every day. The next one will keep you guessing even longer.",
-      "Share this if the twist surprised you. New cases drop every single day.",
-      "Like if you solved it before the end. Subscribe for a new mystery story every day."
+      "What do you think really happened? Tell me below.",
+      "Follow. Another legend tomorrow night.",
+      "Did you see it coming? Tell me below.",
+      "Follow for one more tale before you sleep."
     ],
     "script_templates": [
       "{character} had worked hundreds of cases. None like this one. {victim} had vanished without a single trace. No bag. No goodbye. No body. Just gone. The only real clue was {clue}. It made no sense at first. Not until {character} sat with it long enough. {red_herring} But {character} kept pulling threads. One at a time. The timeline was wrong. The witnesses had rehearsed their answers. Someone had been back inside that apartment after the disappearance. Someone with a key. Someone who understood exactly how investigations worked. {character} went back to the very beginning. Looked at every detail twice. Then found it. The thing hiding in plain sight all along. A name. Written in the corner of a document that should not have existed. A name that matched one already in the files. A name that changed everything. {character} made one call. It went straight to voicemail. Drove over immediately. The door was unlocked. The room was empty. But on the table was a single note. Three words. I saw you. {twist} {cta}",
@@ -119,9 +121,10 @@
       "A figure in the mirror that did not copy the reflection."
     ],
     "ctas": [
-      "Follow for paranormal stories that will make you sleep with the lights on. Every night.",
-      "Subscribe for a new paranormal encounter every single day. You have been warned.",
-      "Share this with someone who believes. New paranormal stories drop every night."
+      "Would you have answered? Tell me below.",
+      "Follow. Another legend tomorrow night.",
+      "Has anything like this happened to you? Tell me below.",
+      "Follow for one more tale before you sleep."
     ],
     "script_templates": [
       "{character} moved into {location} on a Tuesday. By Wednesday, {omen}. {character} told themselves it was the old wiring. Old buildings do strange things. But on the third night, the EVP recorder they had left running captured something. A voice. Clear as anything. {evp_lines} {character} played it back four times. It was not static. Not wind. It was a voice. Speaking directly into the microphone. Like it knew the device was there. Like it had been waiting for someone to listen. {character} walked through every room with a flashlight. Checked every door. Every window. The house was locked from the inside. Nobody could have entered. Nobody human, anyway. Then at the far end of the corridor, in the dark, {apparition_details} {character} did not move. Could not move. It turned its head. Slowly. Like it had all the time in the world. And then it spoke. Out loud. Without a mouth. {evp_lines} {cta}",
@@ -158,9 +161,10 @@
       "The story they had told the police was not a lie. It was the truth. But it was someone else's truth. Planted inside their mind."
     ],
     "ctas": [
-      "Follow for a new twist story every day. You will never see the ending coming.",
-      "Subscribe for daily plot twists that will completely change how you see the story.",
-      "Share this if the ending broke your brain. New twist stories every single day."
+      "Did you see that coming? Tell me below.",
+      "Follow. Another legend tomorrow night.",
+      "Watch it again. The clue was there from the start.",
+      "Follow for one more tale before you sleep."
     ],
     "script_templates": [
       "{character} {setup}. Until the day everything unraveled. It started small. A detail that did not fit. {false_realities} {character} went back through everything. Every conversation. Every memory. Something was wrong with all of it. The pieces fit too perfectly. Like a story written by someone who wanted them to believe it. The realization hit {reveal_moment}. {character} sat very still for a long time. Because if that was a lie, then so was everything else. The relationship. The past. The grief. The guilt. All of it constructed. All of it a role they had been playing without knowing they were performing. Then the phone rang. A voice they had not heard in years. Calm. Patient. Like they had been expecting this call for a long time. And the voice said three words that changed everything. {twists} {cta}",
@@ -191,9 +195,10 @@
       "the version of herself she thought she knew had been slowly replaced. One memory at a time."
     ],
     "ctas": [
-      "Follow for psychological horror stories that will question everything you think is real.",
-      "Subscribe for daily mind-bending horror. Trust nothing tonight.",
-      "Share this with someone who trusts their own memory. New psychological horror every day."
+      "Would you have trusted it? Tell me below.",
+      "Follow. Another legend tomorrow night.",
+      "What would you have done? Tell me below.",
+      "Follow for one more tale before you sleep."
     ],
     "script_templates": [
       "{character} started noticing things that did not add up. Small things. {distortions} They told the people closest to them. The response was always the same. {manipulations} {character} started keeping records. A journal. Timestamps. Voice memos. Because something was happening to their memory and they needed proof it was real. Weeks passed. The records kept disappearing. Conversations they had written down stopped being in the journal. Events they had photographed vanished from the phone. But then {character} found one piece of evidence that had survived. One. Hidden inside an old coat pocket. And what it revealed was worse than forgetting. {realizations} This was not a breakdown. This was a plan. And it had been running for a very long time. {cta}",
@@ -230,9 +235,10 @@
       "All the lights burned out. Then a single candle lit itself. In the center of the room."
     ],
     "ctas": [
-      "Follow for supernatural horror that goes beyond the grave. New story every night.",
-      "Subscribe for daily supernatural stories. Keep your lights on.",
-      "Share this if you felt something watching you. New supernatural horror every single day."
+      "Would you have kept the rule? Tell me below.",
+      "Follow. Another legend tomorrow night.",
+      "Which rule would you have broken? Tell me below.",
+      "Follow for one more tale before you sleep."
     ],
     "script_templates": [
       "{character} bought {cursed_objects} without knowing its history. At first, nothing seemed wrong. But within days, {curse_symptoms}. {character} researched the object. What they found was a list of previous owners. Fourteen names across sixty years. Not one of them had kept it for more than a year. Not one had died of natural causes. {character} tried to get rid of it. But it kept coming back. On the doorstep. In the closet. Under the bed. Like it had decided this was home now. Like it had decided {character} was the one. Then came the night {supernatural_events} And in the center of it all, {entity_descriptions} And then it spoke. Not in any language. Directly into the mind. One clear message. You invited me in. You cannot ask me to leave. {cta}",
@@ -269,9 +275,10 @@
       "{character} understood the pattern. And used it."
     ],
     "ctas": [
-      "Follow for survival horror stories every single night. Lock your doors.",
-      "Subscribe for daily slasher stories. Can you spot the mistake before the character does?",
-      "Share this if your heart rate went up. New horror survival story every day."
+      "Would you have made it out? Tell me below.",
+      "Follow. Another legend tomorrow night.",
+      "Where would you have hidden? Tell me below.",
+      "Follow for one more tale before you sleep."
     ],
     "script_templates": [
       "{character} arrived at {locations_sl} alone for the weekend. By the first night, {warning_signs}. {character} told themselves it was nothing. Old buildings. Isolated places. Things happen. But then came the sound. Footsteps on the floor above. Slow. Even. Deliberate. There was nobody else in the building. Nobody who should have been there. {character} grabbed a flashlight and moved through the rooms. Each one empty. Each one wrong in some small way. Something out of place. Something moved. Something that had not been that way when they arrived. Then the beam of the flashlight crossed the far wall and caught a shadow. {hunter_details} {survival_moments}. The window at the end of the hall. Six meters down. That was the calculation. Six meters and then run. And never stop running. {cta}",
@@ -308,9 +315,10 @@
       "You came here on your own. That means you were meant to come. That is how it has always worked."
     ],
     "ctas": [
-      "Follow for folk horror stories rooted in ancient dread. New story every night.",
-      "Subscribe for daily folk horror. Some traditions were never meant to be understood.",
-      "Share this if it unsettled you. New folk horror drops every single day."
+      "Would you have kept the old rule? Tell me below.",
+      "Follow. Another legend tomorrow night.",
+      "Does your family have a rule like this? Tell me below.",
+      "Follow for one more tale before you sleep."
     ],
     "script_templates": [
       "{character} drove through {villages} by accident. The car died at the edge of it. The people were kind. Too kind. Welcoming in a way that felt like a script everyone had rehearsed. {old_traditions} {character} noticed. Filed it away. But something kept them from leaving even after the car was fixed. Something about the way people spoke. The way they watched. On the second night, {character} found {ritual_discoveries}. And began to understand that this place had a system. Old. Precise. And entirely dependent on one thing arriving from the outside at regular intervals. That thing was a stranger. {folk_horrors} {character} tried the car one more time. It started. They drove. And in the rearview mirror, every person in the village had come outside to watch them leave. All standing in a line. All perfectly still. All smiling. {cta}",

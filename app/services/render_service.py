@@ -40,9 +40,11 @@ _ACCENT_COLOR_RGB = (255, 210, 50, 255)  # same color as Pillow RGBA
 _BLOOD_RED = (235, 40, 40, 255)
 
 _TEXT_MAX_WIDTH = 940
-_HOOK_CARD_SECONDS = 2.0
+_HOOK_CARD_SECONDS = 2.5
 _HOOK_CARD_FONT_SIZE = 132
 _HOOK_CARD_Y = 330
+_HOOK_KICKER_FONT_SIZE = 58
+_HOOK_KICKER_GAP = 26
 _END_CARD_FONT_SIZE = 96
 _END_CARD_Y = 620
 _FORMAT_FONT_SIZE = 64
@@ -140,6 +142,7 @@ class RenderService:
         word_timings: list = None, niche: str = "", cta: str = "",
         scenes: list[dict] = None, pacing: dict = None, hook_card: str = "",
         story_format: str = "", on_screen_text: str = "", end_card_text: str = "",
+        hook_accent: str = "", hook_kicker: str = "",
     ) -> str:
         """
         Full pipeline:
@@ -162,6 +165,7 @@ class RenderService:
             composed = self._compose_overlays(
                 merged_bg, audio_path, tmp, pacing=pacing, hook_card=hook_card,
                 story_format=story_format, on_screen_text=on_screen_text, end_card_text=end_card_text,
+                hook_accent=hook_accent, hook_kicker=hook_kicker,
             )
             captioned = self._add_captions(composed, script, audio_path, tmp, word_timings, cta=cta, niche=niche)
             self._normalize_audio(captioned, str(output_path), music_path=music_path, pacing=pacing)
@@ -322,6 +326,7 @@ class RenderService:
     def _compose_overlays(
         self, video_path: str, audio_path: str, tmp: str, pacing: dict = None, hook_card: str = "",
         story_format: str = "", on_screen_text: str = "", end_card_text: str = "",
+        hook_accent: str = "", hook_kicker: str = "",
     ) -> str:
         try:
             total = self._get_duration(audio_path)
@@ -344,7 +349,7 @@ class RenderService:
                 add_layer(["-i", str(track)], f":eof_action=pass:enable='lt(t,{story_end:.3f})'")
             if hook_card:
                 card = Path(tmp) / "hook_card.png"
-                self._render_hook_card(hook_card, card)
+                self._render_hook_card(hook_card, card, accent=hook_accent, kicker=hook_kicker)
                 add_layer(["-i", str(card)], f":enable='lte(t,{_HOOK_CARD_SECONDS})'")
             if pacing and end_card_text:
                 card = Path(tmp) / "end_card.png"
@@ -394,15 +399,39 @@ class RenderService:
             draw.text((x, y + i * line_height), line, font=font, fill=fill, stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
         return y + len(lines) * line_height
 
-    def _render_hook_card(self, text: str, path: Path) -> None:
+    @staticmethod
+    def _bare_word(word: str) -> str:
+        return re.sub(r"[^A-Z0-9']", "", word.upper())
+
+    def _render_hook_card(self, text: str, path: Path, accent: str = "", kicker: str = "") -> None:
+        """First-frame card, which is also the Shorts thumbnail.
+
+        A small kicker line sits above 2-5 huge words; the accent word is red.
+        """
         from PIL import Image, ImageDraw
         img = Image.new("RGBA", (TARGET_W, TARGET_H), (0, 0, 0, 0))
         draw = ImageDraw.Draw(img)
+        y = _HOOK_CARD_Y
+        if kicker.strip():
+            small = self._load_font(_HOOK_KICKER_FONT_SIZE)
+            words = kicker.upper().split()
+            lines = [" ".join(words[i] for i in line) for line in self._wrap_to_width(draw, words, small, _TEXT_MAX_WIDTH)]
+            y = self._draw_centered_block(img, lines, small, int(_HOOK_KICKER_FONT_SIZE * 1.2), y, stroke=6) + _HOOK_KICKER_GAP
         font = self._load_font(_HOOK_CARD_FONT_SIZE)
         words = text.upper().split()
-        lines = [" ".join(words[i] for i in line) for line in self._wrap_to_width(draw, words, font, _TEXT_MAX_WIDTH)]
+        target = self._bare_word(accent) if accent.strip() else ""
+        accent_index = next((i for i, w in enumerate(words) if target and self._bare_word(w) == target), None)
+        space = self._text_width(draw, "A A", font) - 2 * self._text_width(draw, "A", font)
         line_height = int(_HOOK_CARD_FONT_SIZE * 1.18)
-        bottom = self._draw_centered_block(img, lines, font, line_height, _HOOK_CARD_Y)
+        rows = self._wrap_to_width(draw, words, font, _TEXT_MAX_WIDTH)
+        for row, indices in enumerate(rows):
+            widths = [self._text_width(draw, words[i], font) for i in indices]
+            x = (TARGET_W - sum(widths) - space * (len(indices) - 1)) // 2
+            for i, width in zip(indices, widths):
+                fill = _BLOOD_RED if i == accent_index else (255, 255, 255, 255)
+                draw.text((x, y + row * line_height), words[i], font=font, fill=fill, stroke_width=8, stroke_fill=(0, 0, 0, 255))
+                x += width + space
+        bottom = y + len(rows) * line_height
         ImageDraw.Draw(img).rectangle(
             [(TARGET_W // 2 - 150, bottom + 22), (TARGET_W // 2 + 150, bottom + 34)], fill=_BLOOD_RED,
         )

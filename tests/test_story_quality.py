@@ -10,7 +10,14 @@ from app.services.gemini_story_engine import (
     QUALITY_STRICT,
     GeminiStoryEngine,
 )
-from app.services.premise_bank import _BANK, pick_premise
+from app.services.premise_bank import (
+    _BANK,
+    LEGENDS,
+    describe_premise,
+    legends_for,
+    pick_original_premise,
+    pick_premise,
+)
 from app.services.series_service import SeriesService
 
 
@@ -40,7 +47,7 @@ def test_premises_never_reuse_a_pair_while_unused_pairs_remain():
     recent, seen = [], set()
     bank = _BANK["niches"]["horror"]
     for _ in range(len(bank["settings"]) * len(bank["threats"])):
-        premise = pick_premise("horror", recent, rng)
+        premise = pick_original_premise("horror", recent, rng)
         pair = (premise["setting"], premise["threat"])
         assert pair not in seen
         seen.add(pair)
@@ -49,14 +56,14 @@ def test_premises_never_reuse_a_pair_while_unused_pairs_remain():
 
 def test_premise_stays_inside_its_genre():
     for _ in range(50):
-        assert pick_premise("folk_horror")["setting"] in _BANK["niches"]["folk_horror"]["settings"]
+        assert pick_original_premise("folk_horror")["setting"] in _BANK["niches"]["folk_horror"]["settings"]
 
 
 def test_premise_rotates_narration_voice():
     rng = random.Random(3)
     recent = []
     for _ in range(30):
-        premise = pick_premise("horror", recent, rng)
+        premise = pick_original_premise("horror", recent, rng)
         assert premise["pov"] not in [p["pov"] for p in recent[:2]]
         recent.insert(0, premise)
 
@@ -81,7 +88,7 @@ def test_strict_mode_rejects_wrong_length():
         engine._enforce_quality("Too short.", {}, "standalone", QUALITY_STRICT, "")
 
 
-def _story(words=135):
+def _story(words=180):
     return " ".join(["dread"] * (words - 1)) + " ended."
 
 
@@ -111,8 +118,9 @@ def test_story_cannot_end_mid_thought():
 def test_same_opening_is_rejected_for_standalone_only():
     engine = _engine()
     with pytest.raises(ValueError, match="opens like"):
-        engine._enforce_opening_variety("You open the box.", ["You open your eyes."], False)
-    engine._enforce_opening_variety("You open the box.", ["You open your eyes."], True)
+        engine._enforce_opening_variety("You open the box.", ["You open the door."], False)
+    engine._enforce_opening_variety("You open the box.", ["You open the door."], True)
+    engine._enforce_opening_variety("You open the box.", ["You open your eyes."], False)
 
 
 def test_scenes_are_anchored_to_narration_words():
@@ -241,3 +249,50 @@ def test_story_falls_back_when_the_writing_model_is_out_of_quota():
     engine._model = Exhausted()
     engine._fallback_model = Working()
     assert engine._generate_story_content("prompt", None) == "fallback reply"
+
+
+def test_every_niche_has_legends_to_retell():
+    for niche in ["horror", "mystery", "paranormal", "twist_endings", "psychological",
+                  "supernatural", "slasher", "folk_horror"]:
+        assert len(legends_for(niche)) >= 5
+
+
+def test_legends_are_complete_and_unique():
+    names = [legend["name"] for legend in LEGENDS]
+    assert len(names) == len(set(names))
+    for legend in LEGENDS:
+        assert legend["lore"] and legend["rule"] and legend["origin"] and legend["niches"]
+        assert not legend["origin"].lower().endswith("folklore")
+        assert len(legend["tags"]) >= 3
+
+
+def test_legend_never_repeats_until_the_niche_runs_out():
+    rng = random.Random(11)
+    recent, seen = [], set()
+    pool = {legend["name"] for legend in legends_for("slasher")}
+    for _ in range(len(pool)):
+        premise = pick_premise("slasher", recent, rng)
+        assert premise["legend"] in pool and premise["legend"] not in seen
+        assert premise["format"] == "legend"
+        seen.add(premise["legend"])
+        recent.insert(0, premise)
+    assert seen == pool
+    # once every legend is told, the one told longest ago comes back first
+    assert pick_premise("slasher", recent, rng)["legend"] == recent[-1]["legend"]
+
+
+def test_legend_premise_tells_the_writer_the_lore_and_the_rule():
+    premise = pick_premise("folk_horror", [], random.Random(1))
+    legend = next(l for l in LEGENDS if l["name"] == premise["legend"])
+    text = describe_premise(premise)
+    assert legend["name"] in text and legend["lore"] in text and legend["rule"] in text
+
+
+def test_prompt_asks_for_a_retold_legend_with_payoff_title_and_packaging():
+    engine = _engine(_reply())
+    engine._call_gemini("horror", [])
+    prompt = engine._model.prompts[-1]
+    assert "Legend to retell" in prompt
+    assert "170 to 190 words" in prompt
+    assert "hook_card_accent" in prompt and "description_teaser" in prompt
+    assert "comment_question" in prompt and "search_tags" in prompt

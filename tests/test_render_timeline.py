@@ -90,6 +90,23 @@ def test_generated_track_is_transparent_outside_text(tmp_path):
     assert image.getpixel((5, 1900))[3] == 0
 
 
+def test_hook_card_paints_only_the_accent_word_red(tmp_path):
+    renderer = _renderer(tmp_path)
+    plain, accented = tmp_path / "plain.png", tmp_path / "accent.png"
+    renderer._render_hook_card("Never Answer Twice", plain)
+    renderer._render_hook_card("Never Answer Twice", accented, accent="twice", kicker="If she knocks after midnight")
+
+    def red_pixels(path):
+        return sum(1 for r, g, b, a in Image.open(path).getdata() if a > 200 and r > 200 and g < 80 and b < 80)
+    # the underline bar is red in both; the accent word adds a lot more red
+    assert red_pixels(accented) > red_pixels(plain) * 2
+    # the kicker pushes the big words down, so text starts higher than the plain card's first line
+    def first_opaque_row(path):
+        img = Image.open(path)
+        return next(y for y in range(img.height) if any(img.getpixel((x, y))[3] > 200 for x in range(0, 1080, 6)))
+    assert first_opaque_row(accented) <= first_opaque_row(plain)
+
+
 def _tone(path: Path, seconds: float):
     subprocess.run(
         ["ffmpeg", "-f", "lavfi", "-i", f"sine=frequency=300:duration={seconds}", "-ac", "1", "-ar", "24000",

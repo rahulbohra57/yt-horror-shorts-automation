@@ -12,7 +12,7 @@ import edge_tts
 logger = logging.getLogger(__name__)
 
 DEFAULT_VOICE = "en-GB-RyanNeural"
-DEFAULT_RATE = "+50%"
+DEFAULT_RATE = "+30%"
 EDGE_TTS_MAX_RETRIES = 3
 
 

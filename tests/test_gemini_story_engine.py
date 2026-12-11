@@ -256,3 +256,81 @@ def test_concept_tags_avoid_generic_false_positives():
     assert "clock_time" in tags
     assert "door_lock" in tags
     assert "phone_call" in tags
+
+
+# --- viral-format packaging: titles, descriptions, tags, thumbnail card ---
+
+from app.services.gemini_story_engine import StoryDraft  # noqa: E402
+from app.services.premise_bank import LEGENDS  # noqa: E402
+
+
+def _seo_draft(**extra):
+    return StoryDraft(
+        hook="Never answer the third knock.", script="", cta="", title_seed="",
+        description_teaser="Every child in the village knows the rule. Tonight, someone forgot it.",
+        comment_question="Would you have opened the door",
+        search_tags=["japanese urban legend", "slit mouthed woman"], **extra,
+    )
+
+
+def test_title_keeps_one_spoken_line_and_one_shouted_word():
+    engine = object.__new__(GeminiStoryEngine)
+    assert engine._clean_title('If It Asks “Are You Awake?” Stay SILENT') == 'If It Asks "Are You Awake?" Stay SILENT'
+    assert engine._clean_title("SHE KNOCKS ON THE THIRD NIGHT") == "She Knocks On The Third Night"
+    assert engine._clean_title('He Said "Run') == "He Said Run"
+
+
+def test_description_leads_with_a_teaser_not_the_title():
+    engine = object.__new__(GeminiStoryEngine)
+    legend = LEGENDS[0]
+    seo = engine._generate_seo("The Third Knock #Shorts", "horror", _seo_draft(), {"legend": legend["name"]})
+    description = seo["description"]
+    assert description.startswith("Every child in the village knows the rule.")
+    assert "The Third Knock" not in description
+    assert f"Legend: {legend['name']} ({legend['origin']} folklore)." in description
+    assert "Would you have opened the door?" in description
+    assert "@" in description
+
+
+def test_description_hashtags_are_single_tokens_and_few():
+    engine = object.__new__(GeminiStoryEngine)
+    seo = engine._generate_seo("T #Shorts", "slasher", _seo_draft(), {"legend": "The Killer in the Backseat"})
+    hashtags = seo["description"].split("\n\n")[-1].split()
+    assert 3 <= len(hashtags) <= 8
+    assert all(tag.startswith("#") and tag[1:].isalnum() and tag == tag.lower() for tag in hashtags)
+    assert "#thekillerinthebackseat" in hashtags and "#americanfolklore" in hashtags
+
+
+def test_tags_put_legend_terms_first_and_fit_youtube_limit():
+    engine = object.__new__(GeminiStoryEngine)
+    legend = LEGENDS[0]
+    seo = engine._generate_seo("T #Shorts", "horror", _seo_draft(), {"legend": legend["name"]})
+    assert seo["tags"][: len(legend["tags"])] == legend["tags"]
+    assert sum(len(t) + 1 for t in seo["tags"]) <= 450
+    assert len(seo["tags"]) == len(set(seo["tags"]))
+
+
+def test_original_premise_description_still_has_teaser_and_question():
+    engine = object.__new__(GeminiStoryEngine)
+    seo = engine._generate_seo("T #Shorts", "mystery", StoryDraft(hook="The note was in my handwriting.", script="", cta="", title_seed=""), {})
+    assert seo["description"].startswith("The note was in my handwriting.")
+    assert "What would you have done?" in seo["description"]
+
+
+def test_hook_card_packaging_cleaners():
+    assert GeminiStoryEngine._clean_hook_accent("twice!", "Never Answer Twice") == "Twice"
+    assert GeminiStoryEngine._clean_hook_accent("door", "Never Answer Twice") == ""
+    assert GeminiStoryEngine._clean_hook_kicker("If she knocks after midnight") == "If she knocks after midnight"
+    assert GeminiStoryEngine._clean_hook_kicker("one two three four five six seven eight nine") == ""
+    assert GeminiStoryEngine._clean_comment_question("Would you run") == "Would you run?"
+    assert len(GeminiStoryEngine._clean_teaser("A sentence here. " * 40)) <= 320
+    tags = GeminiStoryEngine._clean_search_tags(["Kuchisake-onna", "kuchisake onna", "x", "#Scary Story"] + [f"tag {i}" for i in range(20)])
+    assert len(tags) <= 12 and "x" not in tags
+    assert all(t == t.lower() and "#" not in t for t in tags)
+
+
+def test_story_ending_in_a_question_never_gets_a_second_question_cta():
+    engine = object.__new__(GeminiStoryEngine)
+    engine._niches = {"horror": {"ctas": ["Would you have survived it? Tell me below.", "Follow. Another legend tomorrow night."]}}
+    for _ in range(30):
+        assert engine._choose_cta("horror", "She was never seen again. Would you have looked?") == "Follow. Another legend tomorrow night."

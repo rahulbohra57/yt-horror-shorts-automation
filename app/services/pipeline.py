@@ -153,6 +153,8 @@ class Pipeline:
                 scenes=scene_clips,
                 pacing=pacing,
                 hook_card=story.get("hook_card", ""),
+                hook_accent=story.get("hook_accent", ""),
+                hook_kicker=story.get("hook_kicker", ""),
                 story_format=story.get("story_format", ""),
                 on_screen_text=story.get("on_screen_text", ""),
                 end_card_text=self._end_card_text(assignment, is_final_episode),

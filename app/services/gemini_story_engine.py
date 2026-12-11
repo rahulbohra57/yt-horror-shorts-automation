@@ -11,7 +11,7 @@ from typing import Iterable
 import google.generativeai as genai
 
 from app.core.config import settings
-from app.services.premise_bank import describe_premise, pick_premise
+from app.services.premise_bank import describe_premise, legend_details, pick_premise
 
 logger = logging.getLogger(__name__)
 
@@ -85,83 +85,35 @@ GENRE_LABELS = {
 
 SEO_CONFIGS = {
     "horror": {
-        "icon": "😱",
-        "tagline": "One minute. One story. One nightmare.",
-        "sub_tagline": "Watch till the end… the twist is waiting for you. 👀",
-        "cta": "If this scared you, hit subscribe for daily horror shorts",
-        "extras": "🩸 New scary stories every week\n👻 Ghosts • Mysteries • Dark Tales • Paranormal",
         "hashtags": "#shorts #horror #scary #creepy #ghoststory #thriller #haunted #paranormal #horrorshorts",
-        "seo_keywords": "horror shorts, scary shorts, horror stories, ghost stories, creepy videos, short horror films, scary youtube shorts, haunted stories, paranormal shorts, dark stories, horror reels, 1 minute horror, horror twist story, spooky shorts",
         "tags": ["shorts", "horror", "scary", "creepy", "ghoststory", "thriller", "haunted", "paranormal", "horrorshorts", "horror shorts", "scary shorts", "horror stories", "ghost stories", "1 minute horror", "horror twist story"],
     },
     "mystery": {
-        "icon": "🔍",
-        "tagline": "One minute. One mystery. Zero answers.",
-        "sub_tagline": "Watch till the end… the truth will shock you. 😱",
-        "cta": "Subscribe for daily mystery shorts",
-        "extras": "🎯 New mysteries every week\n🕵️ Thrillers • Twists • Dark Secrets • Unsolved Cases",
         "hashtags": "#shorts #mystery #thriller #suspense #crimestory #detective #mysterystory #crimethriller #mysteryshorts",
-        "seo_keywords": "mystery shorts, thriller shorts, mystery stories, crime stories, dark secrets, short mystery films, mystery youtube shorts, unsolved mysteries, detective stories, plot twist shorts, 1 minute mystery, mystery twist story",
         "tags": ["shorts", "mystery", "thriller", "suspense", "crimestory", "detective", "mysterystory", "crimethriller", "mysteryshorts", "mystery shorts", "thriller shorts", "plot twist shorts", "1 minute mystery"],
     },
     "paranormal": {
-        "icon": "👻",
-        "tagline": "One minute. One encounter. One proof.",
-        "sub_tagline": "Watch till the end… you will not sleep after this. 😰",
-        "cta": "Subscribe for daily paranormal encounters",
-        "extras": "🔮 Real paranormal stories every week\n👁 Ghosts • Apparitions • EVP • Haunted Places",
         "hashtags": "#shorts #paranormal #ghost #haunted #supernatural #spiritworld #ghoststory #paranormalactivity #horrorshorts",
-        "seo_keywords": "paranormal shorts, ghost shorts, haunted stories, paranormal activity, spirit encounters, ghost sighting shorts, haunted house shorts, EVP recordings, paranormal horror, 1 minute paranormal, ghost story shorts",
         "tags": ["shorts", "paranormal", "ghost", "haunted", "supernatural", "spiritworld", "ghoststory", "paranormalactivity", "horrorshorts", "paranormal shorts", "ghost shorts", "haunted stories", "spirit encounters", "1 minute paranormal"],
     },
     "twist_endings": {
-        "icon": "🌀",
-        "tagline": "One minute. One story. One ending that changes everything.",
-        "sub_tagline": "Watch till the very last second. The twist will break your brain. 🤯",
-        "cta": "Subscribe for daily twist endings",
-        "extras": "💥 New plot twists every week\n🎭 Stories • Reveals • Mind-Bending Endings",
         "hashtags": "#shorts #plottwist #twist #mindblown #shockingending #twistending #thriller #story #twiststory",
-        "seo_keywords": "twist ending shorts, plot twist shorts, shocking ending stories, mind-bending shorts, twist story shorts, story with twist, youtube shorts twist, 1 minute twist story, plot twist horror, narrative twist shorts",
         "tags": ["shorts", "plottwist", "twist", "mindblown", "shockingending", "twistending", "thriller", "story", "twiststory", "twist ending shorts", "plot twist shorts", "shocking ending stories", "1 minute twist"],
     },
     "psychological": {
-        "icon": "🧠",
-        "tagline": "One minute. One mind. Zero certainty.",
-        "sub_tagline": "Watch till the end… and then question everything you just heard. 😶",
-        "cta": "Subscribe for daily psychological horror",
-        "extras": "🔪 New mind horror every week\n🪞 Gaslighting • Memory • Reality • Control",
         "hashtags": "#shorts #psychologicalhorror #mindbending #gaslighting #thriller #horror #dark #psychologicalthriller #mentalhorror",
-        "seo_keywords": "psychological horror shorts, mind horror shorts, gaslighting horror, psychological thriller shorts, mind bending horror, reality horror, mental manipulation story, psychological horror 1 minute, mind horror youtube shorts",
         "tags": ["shorts", "psychologicalhorror", "mindbending", "gaslighting", "thriller", "horror", "psychologicalthriller", "mentalhorror", "psychological horror shorts", "mind horror shorts", "reality horror", "1 minute psychological horror"],
     },
     "supernatural": {
-        "icon": "🔱",
-        "tagline": "One minute. One force. Beyond all understanding.",
-        "sub_tagline": "Watch till the end… some things cannot be undone. 😨",
-        "cta": "Subscribe for daily supernatural horror",
-        "extras": "⚡ New supernatural stories every week\n👁 Demons • Curses • Rituals • Dark Forces",
         "hashtags": "#shorts #supernatural #demon #curse #horror #occult #darkmagic #supernaturalhorror #horrorshorts",
-        "seo_keywords": "supernatural horror shorts, demon horror shorts, cursed object horror, occult horror shorts, dark ritual horror, supernatural youtube shorts, 1 minute supernatural horror, demonic horror story, curse horror shorts",
         "tags": ["shorts", "supernatural", "demon", "curse", "horror", "occult", "darkmagic", "supernaturalhorror", "horrorshorts", "supernatural horror shorts", "demon horror shorts", "cursed object horror", "1 minute supernatural"],
     },
     "slasher": {
-        "icon": "🔪",
-        "tagline": "One minute. One survivor. Zero guarantees.",
-        "sub_tagline": "Watch till the end… if you dare. 😰",
-        "cta": "Subscribe for daily survival horror",
-        "extras": "🏃 New slasher stories every week\n🚪 Stalkers • Isolation • Survival • Dark Endings",
         "hashtags": "#shorts #slasher #horror #survivalhorror #stalker #scarystory #horrorshorts #thriller #horrorfan",
-        "seo_keywords": "slasher horror shorts, survival horror shorts, stalker horror story, isolated horror story, slasher youtube shorts, 1 minute slasher, survival horror 1 minute, horror chase story, dark thriller shorts",
         "tags": ["shorts", "slasher", "horror", "survivalhorror", "stalker", "scarystory", "horrorshorts", "thriller", "slasher horror shorts", "survival horror shorts", "stalker horror story", "1 minute slasher"],
     },
     "folk_horror": {
-        "icon": "🌾",
-        "tagline": "One minute. One village. One ancient secret.",
-        "sub_tagline": "Watch till the end… some traditions never die. 😱",
-        "cta": "Subscribe for daily folk horror",
-        "extras": "🕯 New folk horror every week\n🌑 Villages • Rituals • Ancient Dread • Dark Traditions",
         "hashtags": "#shorts #folkhorror #horror #ritual #darkfolklore #villagehorror #ancientevil #horrorshorts #scarystory",
-        "seo_keywords": "folk horror shorts, village horror story, ritual horror shorts, dark folklore horror, ancient horror story, community horror shorts, folk horror youtube shorts, 1 minute folk horror, rural horror story, harvest horror",
         "tags": ["shorts", "folkhorror", "horror", "ritual", "darkfolklore", "villagehorror", "ancientevil", "horrorshorts", "folk horror shorts", "village horror story", "ritual horror shorts", "1 minute folk horror"],
     },
 }
@@ -227,10 +179,14 @@ QUALITY_ERROR_PREFIX = "Story failed quality check"
 MODE_STANDALONE = "standalone"
 MODE_CLIFFHANGER = "cliffhanger"
 MODE_FINALE = "finale"
-# The prompt targets 130-140 story words; these are the enforced limits.
-STRICT_WORD_RANGE = (120, 155)
-RELAXED_WORD_RANGE = (100, 175)
-MAX_SCENES = 8
+# The prompt targets 170-190 story words (about a minute narrated); these are the enforced limits.
+STRICT_WORD_RANGE = (155, 210)
+RELAXED_WORD_RANGE = (140, 230)
+MAX_SCENES = 12
+# The hook opening that may not repeat a recent one, in words.
+OPENING_WORDS_COMPARED = 3
+# YouTube rejects tag lists over 500 characters.
+MAX_TAG_CHARS = 450
 # The SDK has no default timeout, and a hung call would stall the whole scheduled job.
 REQUEST_OPTIONS = {"timeout": 120}
 RECENT_HOOK_OPENINGS = 6
@@ -252,6 +208,11 @@ class StoryDraft:
     on_screen_text: str = ""
     plan: dict = field(default_factory=dict)
     key_visual: dict | None = None
+    hook_accent: str = ""
+    hook_kicker: str = ""
+    description_teaser: str = ""
+    comment_question: str = ""
+    search_tags: list = field(default_factory=list)
 
 
 class GeminiStoryEngine:
@@ -311,7 +272,6 @@ class GeminiStoryEngine:
         pexels_query = pexels_queries[0] if pexels_queries else "dark horror scene"
 
         title = self._generate_title(niche, draft.hook, draft.title_seed)
-        story_hashtags = self._extract_story_hashtags(draft.hook, title, niche)
         return {
             "niche": niche,
             "hook": draft.hook,
@@ -322,11 +282,13 @@ class GeminiStoryEngine:
             "pexels_queries": pexels_queries,
             "scenes": draft.scenes,
             "hook_card": draft.hook_card,
+            "hook_accent": draft.hook_accent,
+            "hook_kicker": draft.hook_kicker,
             "on_screen_text": draft.on_screen_text,
             "key_visual": draft.key_visual,
             "story_format": premise["format"],
             "premise": {**premise, "plan": draft.plan},
-            "seo": self._generate_seo(title, niche, story_hashtags),
+            "seo": self._generate_seo(title, niche, draft, premise),
         }
 
     def generate_series_title(self, niche: str, hook: str, script: str) -> str:
@@ -512,13 +474,14 @@ class GeminiStoryEngine:
         if rejection_note:
             avoid_block += f"\n\nYOUR PREVIOUS ATTEMPT WAS REJECTED. Fix this: {rejection_note[:300]}"
 
+        legend = legend_details(premise)
         if mode == MODE_CLIFFHANGER:
             ending_requirement = (
                 "* End on a CLIFFHANGER: this episode reveals something real, then cuts away at "
                 "the moment of maximum tension. The last line must be a concrete event that leads "
                 "straight into the next episode, never vague dread."
             )
-            final_beat = (
+            final_beats = (
                 "4. **Cliffhanger cut (last 15%):** Escalate to the most tense moment, then stop. "
                 "Do not resolve the series' main question."
             )
@@ -533,15 +496,32 @@ class GeminiStoryEngine:
                 "and make the protagonist's fate unmistakable. The viewer must never wonder what "
                 "happened. Do not imply a sequel, or that it is only the beginning."
             )
-            final_beat = (
-                "4. **Payoff (last 15%):** Answer the central question using the planted clue. "
-                "Finish on one short, memorable sentence that closes the story."
+            final_beats = (
+                "4. **Payoff (to 90%):** The rule is kept or broken, and we see exactly what it "
+                "cost. Answer the central question using the planted clue.\n"
+                "5. **Closing line (last 1 or 2 sentences):** Turn to the viewer. Either a warning "
+                "they could use tonight that echoes the hook, or one sharp question about what they "
+                "would have done. It must close the story, not open a new one."
             )
             plan_note = (
                 '"central_question": the one question the story raises, "answer": its specific '
                 'answer, "protagonist_fate": exactly what happens to them, "planted_clue": an early '
                 "detail that the ending pays off"
             )
+        if legend:
+            lore_line = (
+                "* Within the first 30 words, say plainly what this is and where the legend is told, "
+                "then state the rule people pass on."
+            )
+            lore_beat = (
+                "2. **The lore (next 2 or 3 sentences):** What it is, where it is told, and the rule."
+            )
+        else:
+            lore_line = (
+                "* Within the first 30 words, state the one rule or strange fact the whole story "
+                "hangs on, in plain words."
+            )
+            lore_beat = "2. **The rule (next 2 or 3 sentences):** The rule or fact, and who it applies to."
         continuity_block = ""
         if is_series:
             continuity_block = (
@@ -556,60 +536,71 @@ class GeminiStoryEngine:
                 f"{series_context}\n"
             )
 
-        prompt = f"""You are an expert short-form storyteller for YouTube Shorts. Write one high-retention {niche.replace('_', ' ')} story for narration.
+        prompt = f"""You are a master campfire storyteller writing a YouTube Short that people finish, replay and share. Write one {niche.replace('_', ' ')} story for narration.
 
 ### Assigned premise (mandatory, do not swap any of these):
 {describe_premise(premise, include_ending=mode != MODE_CLIFFHANGER)}
 
-### Requirements:
+### How the story works (follow all of it):
 
-* Length: **130 to 140 words** (story only, no CTA, no sign-off). Count them.
+* Length: **170 to 190 words** (story only, no CTA, no sign-off). Count them.
 * Start the script with the exact hook sentence.
-* Open directly on the impossible or dangerous detail. Do NOT open with stock actions like "You find", "You open", "You wake", "You receive", "I woke", or "It started".
-* In the first 30 words, include one disturbing question, impossible discovery, or immediate danger.
-* Vary sentence length: short punchy sentences at the hook and the ending, longer ones in the build-up.
-* Use simple, visceral, cinematic language. One main character unless the premise needs more.
-* Vary character names and nationality across American, British and Indian names.
-* The story should feel realistic at first, then become deeply disturbing.
+* The hook is one or two short sentences a twelve-year-old understands instantly: a rule aimed at the viewer ("If someone knocks three times after midnight, do not open"), a warning ("Do not turn around."), or a paradox ("She spent her last night setting a place for the thing that would kill her."). Never open on scenery, weather, or backstory.
+{lore_line}
+* One protagonist and at most one other named person. One place. One night, or one short stretch of time.
+* Escalate in threes: the same thing happens three times, each time closer or worse.
+* Give the characters 2 to 4 short spoken lines, reported without quotation marks, like: She whispers, are you awake? The creature's line is the creepiest moment in the story.
+* Short, concrete sentences. Plain words a listener follows on the first hearing. No lists of names, no jargon, no explaining the theme.
 {ending_requirement}
 * DO NOT include any CTA, subscribe line, or sign-off.
-* DO NOT use ellipsis, em dashes, asterisks, quotation marks, or markdown in the script. Report speech without quotation marks.
+* DO NOT use ellipsis, em dashes, asterisks, quotation marks, or markdown in the script.
 
 ### Structure (strict):
 
-1. **Hook (first 5%):** One or two short sentences. Immediate dread.
-2. **Build-up (to 65%):** Events escalate and the planted clue appears.
-3. **Reveal (to 85%):** The truth surfaces. Short sharp sentences.
-{final_beat}
+1. **Hook (first 2 sentences):** The rule, warning, or paradox.
+{lore_beat}
+3. **The night (to 70%):** Three escalating beats. The planted clue appears. The rule is tested.
+{final_beats}
 {avoid_block}
 {continuity_block}
 
 ### Plan first:
 Before writing, fill in "plan" with: {plan_note}, "central_object": the one thing this story is about.
 
-### On-screen fields:
-* "hook_card": 3 to 5 words for a title card, adding intrigue without repeating the hook.
-* "on_screen_text": up to 6 words matching the format, such as the rule being broken. Empty if not needed.
-
 ### Titles:
-Give 3 distinct clickable title options under 58 characters. Complete, specific, curiosity-driven. No hashtags, markdown, quotes, or ellipsis.
+Give 3 distinct title options under 58 characters. A good title names the strange rule or the payoff, so the viewer must watch to see how it happens. Patterns that work:
+- The rule as a fact: She Only Knocks On The Third Night
+- A paradox: She Set A Place For Her Own Killer
+- A spoken line plus an order: If It Asks "Are You Awake?" Stay SILENT
+- The person and the turn: The Boy Who Answered The Window
+Double quotes only around a spoken line. At most one word in ALL CAPS. No hashtags, emoji, markdown, or ellipsis. Never a flat label like The Motel Incident or The Lighthouse Mystery.
+
+### Packaging:
+* "hook_card": the first-frame text and thumbnail, 2 to 4 punchy words: an order or a paradox, such as DON'T OPEN IT or SHE HAS NO FACE.
+* "hook_card_accent": the one word of hook_card to show in red.
+* "hook_kicker": up to 8 words shown small above the card that set it up, such as If it knocks three times. Empty if the card works alone.
+* "description_teaser": 2 or 3 sentences for the YouTube description, under 300 characters. Retell the setup and stop on the unanswered danger. Never reveal the ending.
+* "comment_question": one short question that makes viewers comment their own choice, such as Would you have opened the door?
+* "search_tags": 8 to 12 lowercase phrases people type to find this story: the legend's name and spellings, its origin, the creature type.
+* "on_screen_text": up to 6 words naming the rule, or empty.
 
 ### Scenes:
-Give 6 to 8 "scenes" in story order, each matching the narration at that moment. "first_words" is the exact first four words of the sentence where the shot begins; the first scene begins at the very start. "query" is a 2 to 5 word Pexels stock video search for something common that actually exists on video, dark or at night where it fits (such as "empty motel corridor night" or "hand on door handle"). Each must be a different shot. Never search for impossible objects.
+Give 9 to 12 "scenes" in story order, each matching the narration at that moment. "first_words" is the exact first four words of the sentence where the shot begins; the first scene begins at the very start. "query" is a 2 to 5 word Pexels stock video search for something common that actually exists on video, dark or at night where it fits (such as "empty train platform night" or "hand on door handle"). Each must be a different shot. Never search for impossible objects.
 
 ### Key visual:
 "key_visual" is the single most striking moment: "first_words" as above and "image_prompt", a one-sentence vertical cinematic description of it with no text and no recognizable real people.
 
 Respond with ONLY valid JSON in exactly this shape:
-{{"plan": {{"central_question": "", "answer": "", "protagonist_fate": "", "planted_clue": "", "central_object": ""}}, "hook": "<opening hook sentence only>", "hook_card": "", "on_screen_text": "", "title": "", "title_alt_1": "", "title_alt_2": "", "scenes": [{{"first_words": "", "query": ""}}], "key_visual": {{"first_words": "", "image_prompt": ""}}, "script": "<story starting with the exact hook>"}}"""
+{{"plan": {{"central_question": "", "answer": "", "protagonist_fate": "", "planted_clue": "", "central_object": ""}}, "hook": "<opening hook sentence only>", "hook_card": "", "hook_card_accent": "", "hook_kicker": "", "on_screen_text": "", "title": "", "title_alt_1": "", "title_alt_2": "", "description_teaser": "", "comment_question": "", "search_tags": [""], "scenes": [{{"first_words": "", "query": ""}}], "key_visual": {{"first_words": "", "image_prompt": ""}}, "script": "<story starting with the exact hook>"}}"""
 
         response = self._generate_story_content(
             prompt,
             genai.types.GenerationConfig(
                 temperature=1.0,
                 top_p=0.95,
-                # Generous because thinking models spend output tokens before the JSON.
-                max_output_tokens=8192,
+                # Thinking models spend output tokens before the JSON; at 8192 they
+                # often ran out mid-reply (finish reason MAX_TOKENS). Only used tokens bill.
+                max_output_tokens=24576,
                 response_mime_type="application/json",
             ),
         )
@@ -627,7 +618,7 @@ Respond with ONLY valid JSON in exactly this shape:
         self._enforce_quality(script, plan, mode, quality, series_context)
 
         story_body = script
-        cta = self._series_cta(series_episode_number) if is_cliffhanger_episode else self._choose_cta(niche)
+        cta = self._series_cta(series_episode_number) if is_cliffhanger_episode else self._choose_cta(niche, script)
         script = self._append_cta(script, cta)
 
         # Pick the best title from up to 3 variants Gemini returned.
@@ -646,6 +637,7 @@ Respond with ONLY valid JSON in exactly this shape:
             q.strip() for q in parsed.get("scene_queries", []) if isinstance(q, str) and q.strip()
         ]
         key_visual = self._locate_key_visual(story_body, parsed.get("key_visual"))
+        hook_card = self._clean_hook_card(parsed.get("hook_card", ""))
 
         logger.info(
             "[GeminiStoryEngine] Generated niche=%s words=%d mode=%s cta='%s' hook='%s...' scene_queries=%s",
@@ -658,10 +650,15 @@ Respond with ONLY valid JSON in exactly this shape:
             title_seed=title_seed,
             scene_queries=scene_queries,
             scenes=scenes,
-            hook_card=self._clean_hook_card(parsed.get("hook_card", "")),
+            hook_card=hook_card,
             on_screen_text=self._clean_on_screen_text(parsed.get("on_screen_text", "")),
             plan=plan,
             key_visual=key_visual,
+            hook_accent=self._clean_hook_accent(parsed.get("hook_card_accent", ""), hook_card),
+            hook_kicker=self._clean_hook_kicker(parsed.get("hook_kicker", "")),
+            description_teaser=self._clean_teaser(parsed.get("description_teaser", "")),
+            comment_question=self._clean_comment_question(parsed.get("comment_question", "")),
+            search_tags=self._clean_search_tags(parsed.get("search_tags")),
         )
 
     def _generate_story_content(self, prompt: str, config):
@@ -683,12 +680,14 @@ Respond with ONLY valid JSON in exactly this shape:
         return json.loads(text.strip())
 
     def _enforce_opening_variety(self, hook: str, recent_hooks: list[str], is_series: bool) -> None:
-        """Reject hooks that open with the same two words as one of the last few."""
+        """Reject hooks that open with the same words as one of the last few.
+
+        Rule hooks naturally start "If you" or "Never", so three words are compared."""
         if is_series:
             return
-        opening = self._normalize_for_dedup(hook).split()[:2]
+        opening = self._normalize_for_dedup(hook).split()[:OPENING_WORDS_COMPARED]
         for prior in recent_hooks[:RECENT_HOOK_OPENINGS]:
-            if opening and opening == self._normalize_for_dedup(prior).split()[:2]:
+            if opening and opening == self._normalize_for_dedup(prior).split()[:OPENING_WORDS_COMPARED]:
                 raise ValueError(f"{QUALITY_ERROR_PREFIX}: hook opens like a recent one ({' '.join(opening)})")
 
     def _enforce_quality(self, story: str, plan: dict, mode: str, quality: str, series_context: str) -> None:
@@ -818,8 +817,51 @@ Respond with ONLY valid JSON in exactly this shape:
 
     @staticmethod
     def _clean_hook_card(text) -> str:
-        words = re.sub(r"[^\w\s'?!-]", "", str(text or "")).split()
-        return " ".join(words) if 2 <= len(words) <= 6 else ""
+        words = re.sub(r"[^\w\s'?!.-]", "", str(text or "")).split()
+        return " ".join(words) if 2 <= len(words) <= 5 else ""
+
+    @staticmethod
+    def _clean_hook_accent(word, hook_card: str) -> str:
+        """The card word to show in red; empty unless it really is one of the card's words."""
+        target = re.sub(r"[^\w']", "", str(word or "")).lower()
+        for card_word in hook_card.split():
+            if target and re.sub(r"[^\w']", "", card_word).lower() == target:
+                return card_word
+        return ""
+
+    @staticmethod
+    def _clean_hook_kicker(text) -> str:
+        words = re.sub(r"[^\w\s',?!.-]", "", str(text or "")).split()
+        return " ".join(words) if len(words) <= 8 else ""
+
+    @staticmethod
+    def _clean_teaser(text) -> str:
+        text = re.sub(r"[*_`#]+", "", str(text or "")).replace("...", ".")
+        text = re.sub(r"\s+", " ", text).strip()
+        if len(text) > 320:
+            cut = max(text.rfind(".", 0, 320), text.rfind("?", 0, 320), text.rfind("!", 0, 320))
+            text = text[: cut + 1] if cut > 80 else text[:320].rsplit(" ", 1)[0]
+        return text
+
+    @staticmethod
+    def _clean_comment_question(text) -> str:
+        text = re.sub(r"[*_`#]+", "", str(text or ""))
+        text = re.sub(r"\s+", " ", text).strip()
+        if not text or len(text) > 120:
+            return ""
+        return text if text.endswith("?") else f"{text.rstrip('.!')}?"
+
+    @staticmethod
+    def _clean_search_tags(raw) -> list[str]:
+        if not isinstance(raw, list):
+            return []
+        tags: list[str] = []
+        for tag in raw:
+            tag = re.sub(r"[^a-z0-9\s']", " ", str(tag or "").lower())
+            tag = re.sub(r"\s+", " ", tag).strip()
+            if 2 <= len(tag) <= 60 and tag not in tags:
+                tags.append(tag)
+        return tags[:12]
 
     @staticmethod
     def _clean_on_screen_text(text) -> str:
@@ -832,7 +874,7 @@ Respond with ONLY valid JSON in exactly this shape:
             f"\n\nThese episodes are ALREADY PUBLISHED. Keep them exactly and plan around them:\n{published_episodes}\n"
             if published_episodes.strip() else ""
         )
-        prompt = f"""Plan a {planned_episodes}-episode YouTube Shorts {niche.replace('_', ' ')} serial with one continuous story. Each episode is about 135 narrated words.
+        prompt = f"""Plan a {planned_episodes}-episode YouTube Shorts {niche.replace('_', ' ')} serial with one continuous story. Each episode is about 180 narrated words.
 
 Assigned premise (mandatory):
 {describe_premise(premise)}{honor}
@@ -920,10 +962,15 @@ Respond with ONLY JSON in exactly this shape, with one "episodes" entry per epis
         clean_ctas = [cta.strip() for cta in niche_ctas if isinstance(cta, str) and cta.strip()]
         return clean_ctas or self._CTA_POOL
 
-    def _choose_cta(self, niche: str) -> str:
+    def _choose_cta(self, niche: str, story: str = "") -> str:
         niche_ctas = self._niches.get(niche, {}).get("ctas", [])
         clean_niche_ctas = [cta.strip() for cta in niche_ctas if isinstance(cta, str) and cta.strip()]
         if clean_niche_ctas:
+            # A story that already ends by asking the viewer something gets a CTA
+            # that does not ask a second question right after it.
+            if story.rstrip().endswith("?"):
+                statements = [cta for cta in clean_niche_ctas if "?" not in cta]
+                clean_niche_ctas = statements or clean_niche_ctas
             return random.choice(clean_niche_ctas)
         pool = self._cta_pool_for(niche)
         bucket = random.choice(list(CTA_BUCKETS.values()))
@@ -1137,59 +1184,61 @@ Respond with ONLY JSON in exactly this shape, with one "episodes" entry per epis
         return f"{title}{suffix}"
 
     def _clean_title(self, title: str) -> str:
-        title = re.sub(r"#\w+", "", title or "").replace("’", "'")
-        # Apostrophes inside words stay ("Aarav's"); quote marks around phrases go.
+        title = re.sub(r"#\w+", "", title or "").replace("’", "'").replace("“", '"').replace("”", '"')
+        # Apostrophes inside words stay ("Aarav's"); single quote marks around phrases go.
         title = re.sub(r"(?<![A-Za-z])'|'(?![A-Za-z])", "", title)
-        title = re.sub(r"[\"“”`*_]+", "", title)
+        # One quoted spoken line is allowed ("Are You Awake?"); stray or extra quotes are not.
+        if title.count('"') != 2:
+            title = title.replace('"', "")
+        title = re.sub(r"[`*_]+", "", title)
         title = title.replace("...", " ")
         title = title.replace("—", " ").replace("–", " ")
         title = re.sub(r"\s+", " ", title).strip(" .,:;-")
         if not title:
             return ""
-        # Keep titles punchy without turning hashtags into broken multi-word tags.
-        title = re.sub(r"[A-Za-z]+('[A-Za-z]+)?", lambda m: m.group(0).capitalize(), title)
-        return title
+        # Title Case. A single ALL-CAPS word stays for emphasis ("Stay SILENT"); a title
+        # shouting more than one word gets no emphasis at all.
+        word_pattern = r"[A-Za-z]+('[A-Za-z]+)?"
+        caps = [m.group(0) for m in re.finditer(word_pattern, title) if len(m.group(0)) >= 3 and m.group(0).isupper()]
+        emphasis = caps[0] if len(caps) == 1 else None
+        return re.sub(word_pattern, lambda m: m.group(0) if m.group(0) == emphasis else m.group(0).capitalize(), title)
 
-    _HASHTAG_STOPWORDS = {
-        "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "of", "for",
-        "with", "was", "is", "were", "are", "this", "that", "had", "has", "have",
-        "you", "your", "she", "her", "hers", "him", "his", "they", "their", "them",
-        "it", "its", "one", "two", "from", "into", "under", "over", "after",
-        "before", "when", "while", "then", "than", "not", "no", "never", "found",
-        "heard", "saw", "said", "there", "here", "who", "what", "why", "how",
-    }
+    @staticmethod
+    def _compact_hashtag(text: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", (text or "").lower())
 
-    def _extract_story_hashtags(self, hook: str, title: str, niche: str, max_count: int = 3) -> list[str]:
-        """Pull 2-3 story-specific hashtag tokens from the hook/title so every
-        upload's description isn't just the same static niche hashtag set."""
-        existing = set(SEO_CONFIGS.get(niche, SEO_CONFIGS["horror"])["tags"])
-        words = re.findall(r"[A-Za-z]+", f"{title} {hook}".lower())
-        picked: list[str] = []
-        for w in words:
-            if len(w) < 4 or w in self._HASHTAG_STOPWORDS or w in existing or w in picked:
-                continue
-            picked.append(w)
-            if len(picked) >= max_count:
-                break
-        return picked
-
-    def _generate_seo(self, title: str, niche: str, story_hashtags: list[str] | None = None) -> dict:
+    def _generate_seo(self, title: str, niche: str, draft: "StoryDraft | None" = None, premise: dict | None = None) -> dict:
+        """A teaser, the legend's context, a comment question, a few specific hashtags."""
         ch = settings.CHANNEL_NAME
         cfg = SEO_CONFIGS.get(niche, SEO_CONFIGS["horror"])
-        story_hashtags = story_hashtags or []
-        story_hashtag_line = " ".join(f"#{tag}" for tag in story_hashtags)
-        hashtags_line = f"{cfg['hashtags']} {story_hashtag_line}".strip() if story_hashtag_line else cfg["hashtags"]
-        description = (
-            f"{title}\n\n"
-            f"{cfg['icon']} {cfg['tagline']}\n\n"
-            f"{cfg['sub_tagline']}\n"
-            f"{cfg['cta']} → @{ch}\n\n"
-            f"{cfg['extras']}\n\n"
-            f"{hashtags_line}\n\n"
-            f"{cfg['seo_keywords']}"
-        )
-        return {
-            "title": title,
-            "description": description,
-            "tags": cfg["tags"] + story_hashtags,
-        }
+        legend = legend_details(premise or {})
+        draft = draft or StoryDraft(hook="", script="", cta="", title_seed="")
+
+        teaser = draft.description_teaser or self._clean_teaser(draft.hook) or title.replace(" #Shorts", "")
+        context = f"Legend: {legend['name']} ({legend['origin']} folklore)." if legend else ""
+        question = self._clean_comment_question(draft.comment_question) or "What would you have done?"
+
+        niche_tag = cfg["hashtags"].split()[1]  # the niche's own tag, e.g. #horror
+        hashtags = ["#shorts", niche_tag]
+        if legend:
+            hashtags += [f"#{self._compact_hashtag(legend['name'])}", f"#{self._compact_hashtag(legend['origin'])}folklore"]
+        hashtags += [f"#{self._compact_hashtag(t)}" for t in draft.search_tags[:2]]
+        hashtags += ["#scarystories", "#horrorshorts"]
+        hashtags = [h for h in dict.fromkeys(hashtags) if len(h) > 2][:8]
+
+        description = "\n\n".join(part for part in [
+            teaser,
+            "\n".join(p for p in [context, question] if p),
+            f"A new tale every night: @{ch}",
+            " ".join(hashtags),
+        ] if part)
+
+        tags: list[str] = []
+        used = 0
+        candidates = (legend["tags"] if legend else []) + draft.search_tags + cfg["tags"]
+        for tag in dict.fromkeys(t.strip() for t in candidates if t and t.strip()):
+            if used + len(tag) + 1 > MAX_TAG_CHARS:
+                break
+            tags.append(tag)
+            used += len(tag) + 1
+        return {"title": title, "description": description, "tags": tags}

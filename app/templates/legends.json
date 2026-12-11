@@ -1,0 +1,445 @@
+{
+  "_note": "Public-domain folklore and classic urban legends. Each story retells one legend in our own words. Never copy another channel's script or art.",
+  "legends": [
+    {
+      "name": "Kuchisake-onna",
+      "origin": "Japanese",
+      "lore": "A woman in a surgical mask stops people walking alone at dusk and asks, Am I pretty? If you say yes, she pulls the mask down to show a mouth slit from ear to ear and asks again.",
+      "rule": "Never answer yes or no. Call her average, or ask her the same question back, and run while she thinks.",
+      "niches": ["horror", "slasher", "paranormal"],
+      "tags": ["kuchisake onna", "slit mouthed woman", "am i pretty", "japanese urban legend", "japanese horror"]
+    },
+    {
+      "name": "Hanako-san",
+      "origin": "Japanese",
+      "lore": "A girl in a red skirt lives in the third stall of a school's third-floor girls' toilet. Knock three times, ask if Hanako-san is there, and a small voice answers yes.",
+      "rule": "Never knock three times on the third stall.",
+      "niches": ["paranormal", "horror"],
+      "tags": ["hanako san", "toilet hanako", "japanese school ghost", "japanese urban legend", "japanese horror"]
+    },
+    {
+      "name": "Hitori Kakurenbo",
+      "origin": "Japanese",
+      "lore": "One-person hide and seek: a doll is stuffed with rice and your own fingernail, sewn with red thread, and at 3 a.m. you tell it you found it and stab it. Then you hide, and it comes looking.",
+      "rule": "Never end the game without salt water in your mouth, and never leave the house while it is still looking.",
+      "niches": ["supernatural", "paranormal", "psychological"],
+      "tags": ["hitori kakurenbo", "one man hide and seek", "japanese ritual", "3am challenge", "japanese horror"]
+    },
+    {
+      "name": "Kunekune",
+      "origin": "Japanese",
+      "lore": "On hot summer days in the rice fields, a white figure wriggles far away like a sheet in the wind, except there is no wind. People who look long enough to understand what it is lose their minds.",
+      "rule": "Never look closely at the white thing in the field.",
+      "niches": ["psychological", "folk_horror", "mystery"],
+      "tags": ["kunekune", "white figure in field", "japanese internet legend", "japanese folklore", "creepy legend"]
+    },
+    {
+      "name": "Aka Manto",
+      "origin": "Japanese",
+      "lore": "In the last stall of a school toilet a masked voice asks, Red cape or blue cape? Choose red and you are cut until your clothes turn red. Choose blue and every drop of blood leaves your body.",
+      "rule": "Choose neither colour. Say you need no cape at all.",
+      "niches": ["slasher", "horror"],
+      "tags": ["aka manto", "red cape blue cape", "japanese school legend", "japanese urban legend", "japanese horror"]
+    },
+    {
+      "name": "Yuki-onna",
+      "origin": "Japanese",
+      "lore": "The snow woman freezes travellers with her breath. She once spared a young woodcutter on one condition: he must never tell anyone he saw her. Years later he married a pale, gentle woman who never grew older.",
+      "rule": "Never speak of the snow woman, not even to the person you love most.",
+      "niches": ["supernatural", "twist_endings", "folk_horror"],
+      "tags": ["yuki onna", "snow woman", "kwaidan", "japanese folklore", "japanese ghost story"]
+    },
+    {
+      "name": "Nopperabo",
+      "origin": "Japanese",
+      "lore": "A man on a dark road finds a woman crying by a moat. When she turns, her face is smooth as an egg. He runs to a noodle stall and tells the seller, who wipes a hand over his own face and asks, Did it look like this?",
+      "rule": "Whoever you run to for help might be wearing the same face.",
+      "niches": ["twist_endings", "paranormal"],
+      "tags": ["nopperabo", "faceless ghost", "mujina", "japanese folklore", "japanese ghost story"]
+    },
+    {
+      "name": "Gashadokuro",
+      "origin": "Japanese",
+      "lore": "The bones of people who starved to death or died unburied gather into a skeleton fifteen times taller than a man. It hunts at night and bites the heads off travellers.",
+      "rule": "If your ears start ringing on an empty road at night, it is already close. Leave the road.",
+      "niches": ["supernatural", "horror"],
+      "tags": ["gashadokuro", "giant skeleton", "japanese yokai", "japanese folklore", "yokai legend"]
+    },
+    {
+      "name": "Jangsan Tiger",
+      "origin": "Korean",
+      "lore": "A white-furred creature in the woods of Jangsan mountain imitates the voices of people you love. It calls for help in your mother's voice, or your child's, until you walk into the trees.",
+      "rule": "If a familiar voice calls you deeper into the woods at night, do not follow it.",
+      "niches": ["horror", "folk_horror", "paranormal"],
+      "tags": ["jangsan tiger", "jangsan beom", "korean urban legend", "voice mimic legend", "korean horror"]
+    },
+    {
+      "name": "Gumiho",
+      "origin": "Korean",
+      "lore": "A nine-tailed fox can take the shape of a beautiful woman. In some tellings she must eat human livers to become human for good, and she is only days from finishing.",
+      "rule": "If your new bride leaves the house every night of the same month, never follow her.",
+      "niches": ["supernatural", "twist_endings"],
+      "tags": ["gumiho", "nine tailed fox", "kumiho", "korean folklore", "korean legend"]
+    },
+    {
+      "name": "Jiangshi",
+      "origin": "Chinese",
+      "lore": "A corpse that does not rest moves by hopping, arms out, and finds the living by their breath. Taoist priests stop it with a paper talisman on its forehead.",
+      "rule": "If it hops past you in the dark, hold your breath until it is gone.",
+      "niches": ["supernatural", "horror", "slasher"],
+      "tags": ["jiangshi", "hopping vampire", "chinese vampire", "chinese folklore", "chinese horror"]
+    },
+    {
+      "name": "Ghost Month",
+      "origin": "Chinese",
+      "lore": "In the seventh lunar month the gates of the underworld open and hungry ghosts walk among the living. Families leave food out and keep strict rules until the gates close.",
+      "rule": "Do not whistle after dark, do not swim, and if someone taps your shoulder at night, do not turn around.",
+      "niches": ["paranormal", "folk_horror"],
+      "tags": ["ghost month", "hungry ghost festival", "zhongyuan", "chinese folklore", "ghost month rules"]
+    },
+    {
+      "name": "Painted Skin",
+      "origin": "Chinese",
+      "lore": "A scholar brings home a beautiful runaway girl. Peeking through the window one night, he sees a green-faced demon laying a human skin on the table and painting it, then putting it on like a dress.",
+      "rule": "Never look through the window when your guest asks for privacy.",
+      "niches": ["twist_endings", "supernatural"],
+      "tags": ["painted skin", "hua pi", "strange tales from a chinese studio", "chinese folklore", "chinese ghost story"]
+    },
+    {
+      "name": "Vetala",
+      "origin": "Indian",
+      "lore": "A spirit hangs from a tree in a cremation ground inside a corpse. When King Vikram carries it, it tells a story that ends in a riddle. If the king knows the answer and stays silent, his head bursts. If he speaks, the Vetala flies back to its tree.",
+      "rule": "Whoever carries the Vetala must answer its riddle, and answering sets it free.",
+      "niches": ["mystery", "twist_endings", "supernatural"],
+      "tags": ["vetala", "vikram betaal", "baital pachisi", "indian folklore", "indian legend"]
+    },
+    {
+      "name": "Churel",
+      "origin": "Indian",
+      "lore": "A woman wronged and buried badly returns as a beautiful stranger on lonely roads at night. She asks young men to walk her home. Every man who agrees is found years older, or not found at all.",
+      "rule": "Look at her feet before you answer. Her feet face backwards.",
+      "niches": ["horror", "supernatural", "folk_horror"],
+      "tags": ["churel", "chudail", "backward feet ghost", "indian folklore", "indian horror"]
+    },
+    {
+      "name": "Brahmarakshas",
+      "origin": "Indian",
+      "lore": "The spirit of a learned man who misused his knowledge haunts a peepal tree. It asks passers-by a question from the scriptures, and devours anyone who answers wrong.",
+      "rule": "If a voice in the peepal tree asks you a question, only answer if you are certain.",
+      "niches": ["supernatural", "mystery"],
+      "tags": ["brahmarakshas", "brahmarakshasa", "peepal tree ghost", "indian folklore", "indian mythology"]
+    },
+    {
+      "name": "Aleya lights",
+      "origin": "Bengali",
+      "lore": "Over the marshes of Bengal, fishermen see floating lights at night. Follow them and you lose your way in the water. The lights belong to fishermen who drowned there before.",
+      "rule": "Never row toward a light on the marsh at night.",
+      "niches": ["paranormal", "mystery", "folk_horror"],
+      "tags": ["aleya ghost lights", "marsh lights", "bengal folklore", "sundarbans legend", "indian ghost story"]
+    },
+    {
+      "name": "Bhangarh Fort",
+      "origin": "Rajasthani",
+      "lore": "A sorcerer fell for Princess Ratnavati and enchanted a bottle of perfume to bind her. She saw through it, poured it on a boulder, and the boulder rolled onto him. Dying, he cursed the town to ruin. Today a sign at the fort forbids entry after sunset.",
+      "rule": "Do not stay inside Bhangarh after sunset.",
+      "niches": ["mystery", "paranormal", "folk_horror"],
+      "tags": ["bhangarh fort", "bhangarh curse", "most haunted place in india", "rajasthan legend", "indian haunted places"]
+    },
+    {
+      "name": "Ichchhadhari Naagin",
+      "origin": "Indian",
+      "lore": "A serpent that can take human form loses her mate to a hunter. The last thing he saw is printed in his eyes: the hunter's face. She takes a woman's shape and finds every one of them.",
+      "rule": "If you kill a snake, never look into its eyes, because the face in them is yours.",
+      "niches": ["supernatural", "twist_endings"],
+      "tags": ["naagin", "ichchhadhari naag", "shape shifting serpent", "indian folklore", "naagin revenge"]
+    },
+    {
+      "name": "Jinns of Feroz Shah Kotla",
+      "origin": "Delhi",
+      "lore": "Every Thursday, people bring letters to the ruins of Feroz Shah Kotla and leave them for the jinns who are said to live there, asking for jobs, cures and revenge. Some say the jinns answer.",
+      "rule": "Never ask the jinns for something you would not want them to take back.",
+      "niches": ["paranormal", "mystery"],
+      "tags": ["feroz shah kotla", "letters to jinns", "delhi jinn", "jinn legend", "indian haunted places"]
+    },
+    {
+      "name": "Kuldhara",
+      "origin": "Rajasthani",
+      "lore": "Two centuries ago the people of Kuldhara left their village in a single night and were never seen again. Before leaving they cursed it so that nobody could ever live there.",
+      "rule": "Do not try to spend a night in Kuldhara.",
+      "niches": ["mystery", "folk_horror"],
+      "tags": ["kuldhara", "abandoned village", "kuldhara curse", "rajasthan legend", "indian mystery"]
+    },
+    {
+      "name": "Pontianak",
+      "origin": "Malay",
+      "lore": "A woman who died in childbirth returns, announced by the sweet smell of frangipani that turns to rot. Her crying is a trick: when it sounds close she is far, and when it sounds far she is right beside you.",
+      "rule": "If her crying suddenly sounds far away, do not move.",
+      "niches": ["horror", "supernatural"],
+      "tags": ["pontianak", "kuntilanak", "malay ghost", "southeast asian folklore", "malaysian horror"]
+    },
+    {
+      "name": "Pocong",
+      "origin": "Indonesian",
+      "lore": "The dead are wrapped in a shroud tied at the head and feet. If the ties are not loosened when the body is buried, the soul cannot leave, and it hops back to the living, asking to be untied.",
+      "rule": "If a shrouded figure asks you to untie it, do it, then never look at its face.",
+      "niches": ["horror", "paranormal"],
+      "tags": ["pocong", "indonesian ghost", "shroud ghost", "indonesian folklore", "indonesian horror"]
+    },
+    {
+      "name": "Manananggal",
+      "origin": "Filipino",
+      "lore": "By day she is an ordinary woman. At night her upper body tears away and flies on bat wings to hunt, leaving her legs standing in the dark. She must rejoin them before sunrise.",
+      "rule": "If you find the legs, cover the wound with salt and she can never return.",
+      "niches": ["horror", "slasher", "supernatural"],
+      "tags": ["manananggal", "aswang", "philippine folklore", "filipino horror", "flying monster legend"]
+    },
+    {
+      "name": "Tik-tik",
+      "origin": "Filipino",
+      "lore": "A creature that hunts at night makes a tik-tik sound as it moves. The sound is loud when it is far away and almost silent when it is on your roof.",
+      "rule": "When the tik-tik sound fades, it is closest. Stay awake.",
+      "niches": ["horror", "folk_horror"],
+      "tags": ["tiktik", "aswang", "tik tik sound", "philippine folklore", "filipino horror"]
+    },
+    {
+      "name": "Black Shuck",
+      "origin": "English",
+      "lore": "A huge black dog with burning eyes roams the coast of East Anglia. In 1577 it burst into Bungay church during a storm. People say the scorch marks it left are still on a church door nearby.",
+      "rule": "If you meet the black dog on the road, never look it in the eyes.",
+      "niches": ["paranormal", "folk_horror"],
+      "tags": ["black shuck", "black dog legend", "bungay 1577", "english folklore", "phantom dog"]
+    },
+    {
+      "name": "Banshee",
+      "origin": "Irish",
+      "lore": "Some old Irish families have a banshee, a woman who keens outside the house at night when one of them is about to die. Nobody in the house knows whose death she is crying for.",
+      "rule": "If you hear the keening, count your family before morning.",
+      "niches": ["paranormal", "horror"],
+      "tags": ["banshee", "irish banshee", "keening woman", "irish folklore", "death omen"]
+    },
+    {
+      "name": "Bean Nighe",
+      "origin": "Scottish",
+      "lore": "At a lonely river ford, a small woman washes bloodstained clothes. They belong to someone who is about to die. If you creep between her and the water before she sees you, she must answer your questions.",
+      "rule": "Look at the shirt she is washing before you ask anything.",
+      "niches": ["folk_horror", "supernatural"],
+      "tags": ["bean nighe", "washer at the ford", "scottish folklore", "death omen", "celtic legend"]
+    },
+    {
+      "name": "Changeling",
+      "origin": "Irish",
+      "lore": "The fair folk steal a human baby and leave one of their own in the cradle, looking just like it. It eats endlessly and never grows. Mothers tested it by brewing water in eggshells to make it speak.",
+      "rule": "Keep iron by the cradle, and if your baby speaks like an old man, it is not your baby.",
+      "niches": ["folk_horror", "psychological", "twist_endings"],
+      "tags": ["changeling", "fairy changeling", "irish folklore", "fae legend", "stolen child legend"]
+    },
+    {
+      "name": "Nuckelavee",
+      "origin": "Orcadian",
+      "lore": "A demon from the sea off Orkney looks like a horse and rider fused into one, with no skin, black blood running in yellow veins. Its breath kills crops and cattle.",
+      "rule": "It cannot cross fresh running water. Reach the stream.",
+      "niches": ["folk_horror", "slasher"],
+      "tags": ["nuckelavee", "orkney legend", "scottish folklore", "sea demon", "skinless horse"]
+    },
+    {
+      "name": "Erlking",
+      "origin": "German",
+      "lore": "A father rides through the night with his sick son in his arms. The boy says the Erlking is whispering to him, offering games and gifts. The father says it is only mist and wind, and rides faster.",
+      "rule": "If your child says something is calling them, believe them.",
+      "niches": ["psychological", "twist_endings"],
+      "tags": ["erlking", "erlkonig", "goethe", "german folklore", "german legend"]
+    },
+    {
+      "name": "Baba Yaga",
+      "origin": "Slavic",
+      "lore": "Deep in the forest, an old witch lives in a hut that stands on chicken legs and turns to face whoever comes. She helps some visitors and eats the rest, depending on how they answer her.",
+      "rule": "Tell the hut, turn your back to the forest and your front to me, and only answer the questions she asks.",
+      "niches": ["folk_horror", "supernatural"],
+      "tags": ["baba yaga", "chicken leg hut", "slavic folklore", "russian folklore", "witch legend"]
+    },
+    {
+      "name": "Krampus",
+      "origin": "Alpine",
+      "lore": "On the night of December fifth, a horned, chain-rattling creature walks the Alpine villages with birch switches and a sack. The good children get gifts the next morning. The others go in the sack.",
+      "rule": "On Krampusnacht, stay inside and never open the door to rattling chains.",
+      "niches": ["folk_horror", "slasher"],
+      "tags": ["krampus", "krampusnacht", "alpine folklore", "christmas demon", "christmas horror"]
+    },
+    {
+      "name": "Draugr",
+      "origin": "Norse",
+      "lore": "A dead Viking guarding his treasure rises from the burial mound, swelling heavy as an ox and smelling of the grave. He crushes anyone who takes from him.",
+      "rule": "Never take anything out of a burial mound.",
+      "niches": ["supernatural", "horror"],
+      "tags": ["draugr", "viking undead", "norse mythology", "norse folklore", "viking legend"]
+    },
+    {
+      "name": "The Mare",
+      "origin": "Scandinavian",
+      "lore": "At night a spirit sits on the chest of a sleeper, pressing the air out of them while they lie awake and unable to move. The old word for her gave us the word nightmare.",
+      "rule": "Turn your shoes toward the door before you sleep, so she leaves the way she came.",
+      "niches": ["psychological", "paranormal"],
+      "tags": ["the mare", "mara", "sleep paralysis demon", "nightmare origin", "scandinavian folklore"]
+    },
+    {
+      "name": "Huldra",
+      "origin": "Norwegian",
+      "lore": "A beautiful woman sings in the forest and invites young men to follow her into the hills. From the front she is perfect. From behind, her back is hollow like a rotten tree, and a cow's tail hangs beneath her dress.",
+      "rule": "Before you follow a woman into the forest, look at her back.",
+      "niches": ["folk_horror", "twist_endings"],
+      "tags": ["huldra", "hulder", "norwegian folklore", "scandinavian folklore", "forest spirit"]
+    },
+    {
+      "name": "The Wild Hunt",
+      "origin": "Northern European",
+      "lore": "On stormy winter nights a ghostly hunting party rides across the sky with hounds and horns. Anyone who watches it or calls out is taken along, and some are found far away weeks later.",
+      "rule": "When you hear horns in the storm, lie face down and do not look up.",
+      "niches": ["supernatural", "folk_horror"],
+      "tags": ["wild hunt", "ghost riders", "european folklore", "germanic legend", "winter legend"]
+    },
+    {
+      "name": "The Fetch",
+      "origin": "Irish",
+      "lore": "Seeing your exact double is an omen. A fetch seen in the morning means a long life. A fetch seen in the evening means you will be dead before long.",
+      "rule": "If you see yourself in the evening, do not let it see you.",
+      "niches": ["psychological", "twist_endings"],
+      "tags": ["fetch", "doppelganger", "irish folklore", "death omen", "double legend"]
+    },
+    {
+      "name": "Will-o'-the-wisp",
+      "origin": "English",
+      "lore": "On marshes at night a small light floats ahead of lost travellers, always just out of reach. It leads them off the path and into the bog.",
+      "rule": "Never follow a light on the marsh, however close it seems.",
+      "niches": ["paranormal", "folk_horror"],
+      "tags": ["will o the wisp", "ghost light", "marsh light", "english folklore", "jack o lantern legend"]
+    },
+    {
+      "name": "Black Annis",
+      "origin": "English",
+      "lore": "In the Dane Hills of Leicestershire, a blue-faced hag with iron claws lived in a cave she dug with her nails. She snatched children who wandered near and hung their skins on an oak tree.",
+      "rule": "When the dogs start howling near the Dane Hills, bring every child inside.",
+      "niches": ["slasher", "folk_horror"],
+      "tags": ["black annis", "blue hag", "leicestershire legend", "english folklore", "child snatcher legend"]
+    },
+    {
+      "name": "Jenny Greenteeth",
+      "origin": "English",
+      "lore": "Under the green duckweed of still ponds waits a hag with long green teeth. She grabs children who lean too close to the water and drags them under.",
+      "rule": "If the pond looks like solid green ground, do not step on it.",
+      "niches": ["horror", "folk_horror"],
+      "tags": ["jenny greenteeth", "river hag", "english folklore", "pond legend", "water demon"]
+    },
+    {
+      "name": "Pied Piper of Hamelin",
+      "origin": "German",
+      "lore": "In 1284 a piper rid the town of Hamelin of its rats, and the town refused to pay him. He came back playing a different tune, and 130 children followed him out of town. They were never seen again.",
+      "rule": "Always pay the piper.",
+      "niches": ["mystery", "folk_horror", "twist_endings"],
+      "tags": ["pied piper of hamelin", "hamelin 1284", "missing children legend", "german folklore", "dark fairy tale"]
+    },
+    {
+      "name": "La Llorona",
+      "origin": "Mexican",
+      "lore": "A woman drowned her own children in a river and now walks the riverbanks at night in white, weeping for them. She takes any child she finds near the water in their place.",
+      "rule": "If you hear a woman crying by the river at night, go home. If the crying sounds far away, run.",
+      "niches": ["horror", "paranormal"],
+      "tags": ["la llorona", "weeping woman", "mexican folklore", "latin american legend", "mexican ghost story"]
+    },
+    {
+      "name": "El Silbon",
+      "origin": "Venezuelan",
+      "lore": "A tall, thin man walks the plains at night with a sack of bones on his back, whistling the notes do, re, mi. He is the spirit of a son who killed his father, and he still carries the bones.",
+      "rule": "If the whistle sounds close, he is far away. If it sounds far away, he is beside you.",
+      "niches": ["horror", "slasher"],
+      "tags": ["el silbon", "the whistler", "venezuelan legend", "latin american folklore", "colombian legend"]
+    },
+    {
+      "name": "Black-eyed children",
+      "origin": "American",
+      "lore": "Two children knock on your door or car window late at night and ask to be let in, to use the phone, just for a minute. They are polite and insistent, and their eyes are completely black.",
+      "rule": "Never invite them in. They cannot enter unless you say yes.",
+      "niches": ["paranormal", "horror", "slasher"],
+      "tags": ["black eyed kids", "black eyed children", "american urban legend", "creepy kids legend", "urban legend"]
+    },
+    {
+      "name": "The Hook",
+      "origin": "American",
+      "lore": "A couple parked on a lovers' lane hears on the radio that a killer with a hook for a hand has escaped nearby. She wants to leave. He gives in and drives off angry. At home, he walks round to open her door.",
+      "rule": "If you hear scratching on the car door, start the engine.",
+      "niches": ["slasher", "twist_endings"],
+      "tags": ["the hook", "hook man legend", "lovers lane legend", "american urban legend", "classic urban legend"]
+    },
+    {
+      "name": "The Killer in the Backseat",
+      "origin": "American",
+      "lore": "A woman driving home at night is followed by a truck that keeps flashing its high beams at her. Terrified, she speeds home. The driver was not chasing her. He was warning her about the man in her back seat.",
+      "rule": "Before you get into your car at night, check the back seat.",
+      "niches": ["slasher", "twist_endings"],
+      "tags": ["killer in the backseat", "backseat killer", "american urban legend", "high beams legend", "classic urban legend"]
+    },
+    {
+      "name": "Humans Can Lick Too",
+      "origin": "American",
+      "lore": "A girl home alone hears dripping in the night and reaches under the bed, and her dog licks her hand, so she goes back to sleep. In the morning she finds the dog dead in the bathroom and a message written on the mirror.",
+      "rule": "If something licks your hand in the dark, count your pets first.",
+      "niches": ["slasher", "twist_endings", "psychological"],
+      "tags": ["humans can lick too", "licked hand legend", "american urban legend", "dog legend", "classic urban legend"]
+    },
+    {
+      "name": "The Vanishing Hitchhiker",
+      "origin": "American",
+      "lore": "A driver picks up a quiet girl in a white dress on a rainy road and lends her his coat. She vanishes from the car before they reach her house. Her mother says she died years ago on that same road.",
+      "rule": "If you give her your coat, you will find it again on her grave.",
+      "niches": ["paranormal", "twist_endings"],
+      "tags": ["vanishing hitchhiker", "ghost hitchhiker", "resurrection mary", "american urban legend", "road ghost story"]
+    },
+    {
+      "name": "Jersey Devil",
+      "origin": "American",
+      "lore": "In 1735 in the New Jersey Pine Barrens, Mother Leeds cursed her thirteenth child as it was born. It became a winged, hoofed creature that flew up the chimney and still screams in the pines.",
+      "rule": "If you hear screaming above the pines at night, get out of the woods.",
+      "niches": ["folk_horror", "slasher"],
+      "tags": ["jersey devil", "leeds devil", "pine barrens", "american folklore", "cryptid legend"]
+    },
+    {
+      "name": "The Ghoul",
+      "origin": "Arabian",
+      "lore": "In the desert a ghoul lures travellers away from their caravans and eats them. It takes the shape of the last person it ate, so the voice calling you back to camp may belong to a friend you lost yesterday.",
+      "rule": "In the desert, never answer a friend who should not be there.",
+      "niches": ["horror", "twist_endings"],
+      "tags": ["ghoul legend", "arabian folklore", "desert demon", "one thousand and one nights", "middle eastern folklore"]
+    },
+    {
+      "name": "Tokoloshe",
+      "origin": "Zulu",
+      "lore": "A small, mischievous creature can be sent to torment a household at night. It is said to be too short to reach a bed that stands high off the floor.",
+      "rule": "Raise your bed on bricks, and never sleep on the floor.",
+      "niches": ["paranormal", "folk_horror"],
+      "tags": ["tokoloshe", "bed on bricks", "south african folklore", "zulu legend", "african folklore"]
+    },
+    {
+      "name": "Adze",
+      "origin": "Ewe",
+      "lore": "In parts of Ghana and Togo, a vampire spirit travels as a firefly. It slips into houses through the smallest gap and drinks from sleeping children, and in human form it can possess anyone.",
+      "rule": "If a firefly gets inside, do not let it reach the children.",
+      "niches": ["supernatural", "horror"],
+      "tags": ["adze", "firefly vampire", "ghanaian folklore", "west african folklore", "african vampire"]
+    },
+    {
+      "name": "The Elevator Game",
+      "origin": "Korean",
+      "lore": "Alone in an elevator of a building with ten floors, press 4, 2, 6, 2 and 10 in order, then 5. A woman may step in at five. Do not speak to her. If the elevator then rises when you press 1, you have reached another world.",
+      "rule": "Never look at the woman who gets on at the fifth floor, and never answer her.",
+      "niches": ["paranormal", "psychological", "mystery"],
+      "tags": ["elevator game", "elevator ritual", "korean urban legend", "another world ritual", "internet legend"]
+    },
+    {
+      "name": "The Midnight Game",
+      "origin": "Internet",
+      "lore": "At exactly midnight you write your name on paper with a drop of your blood, light a candle, knock 22 times on your front door and let the Midnight Man in. Then you must keep your candle lit until 3:33 a.m.",
+      "rule": "If your candle goes out, relight it within ten seconds or pour salt around yourself.",
+      "niches": ["psychological", "slasher", "supernatural"],
+      "tags": ["midnight game", "midnight man", "3 33 am", "dangerous ritual", "internet urban legend"]
+    }
+  ]
+}
