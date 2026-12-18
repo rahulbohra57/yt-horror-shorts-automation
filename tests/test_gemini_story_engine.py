@@ -17,6 +17,18 @@ class DummyGeminiModel:
         return DummyGeminiResponse()
 
 
+class RecordingModel:
+    """Records each prompt and answers with DummyGeminiResponse's JSON plus `extra` fields."""
+
+    def __init__(self, extra=None):
+        self.prompts = []
+        self._text = json.dumps({**json.loads(DummyGeminiResponse.text), **(extra or {})})
+
+    def generate_content(self, prompt, *args, **kwargs):
+        self.prompts.append(prompt)
+        return type("Response", (), {"text": self._text})()
+
+
 def test_gemini_uses_niche_cta_pool():
     engine = object.__new__(GeminiStoryEngine)
     engine._niches = {
@@ -334,3 +346,33 @@ def test_story_ending_in_a_question_never_gets_a_second_question_cta():
     engine._niches = {"horror": {"ctas": ["Would you have survived it? Tell me below.", "Follow. Another legend tomorrow night."]}}
     for _ in range(30):
         assert engine._choose_cta("horror", "She was never seen again. Would you have looked?") == "Follow. Another legend tomorrow night."
+
+
+def test_clean_thumbnail_uses_gemini_fields():
+    t = GeminiStoryEngine._clean_thumbnail(
+        {"text": "Never Whistle Here", "accent": "whistle", "image_prompt": "Extreme close-up of a miner's pale face"},
+        "It Hears You", "Hears", {"image_prompt": "wide mine", "word_index": 3},
+    )
+    assert t == {"text": "Never Whistle Here", "accent": "Whistle", "image_prompt": "Extreme close-up of a miner's pale face"}
+
+
+def test_clean_thumbnail_falls_back_to_hook_card_and_key_visual():
+    t = GeminiStoryEngine._clean_thumbnail(
+        {"text": "one two three four five"}, "Don't Open It", "Open", {"image_prompt": "a door", "word_index": 0},
+    )
+    assert t == {"text": "Don't Open It", "accent": "Open", "image_prompt": "a door"}
+
+
+def test_clean_thumbnail_none_without_any_text():
+    assert GeminiStoryEngine._clean_thumbnail(None, "", "", None) is None
+
+
+def test_call_gemini_asks_for_and_returns_thumbnail():
+    engine = object.__new__(GeminiStoryEngine)
+    engine._niches = {"horror": {"ctas": ["Follow. Another legend tomorrow night."]}}
+    engine._model = RecordingModel(extra={"thumbnail": {"text": "It Calls Back", "accent": "calls", "image_prompt": "close-up of a cracked phone"}})
+    draft = engine._call_gemini("horror", [])
+    prompt = engine._model.prompts[0]
+    assert '"thumbnail": {"text": "", "accent": "", "image_prompt": ""}' in prompt
+    assert "extreme close-up" in prompt.lower()
+    assert draft.thumbnail == {"text": "It Calls Back", "accent": "Calls", "image_prompt": "close-up of a cracked phone"}

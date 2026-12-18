@@ -213,6 +213,7 @@ class StoryDraft:
     description_teaser: str = ""
     comment_question: str = ""
     search_tags: list = field(default_factory=list)
+    thumbnail: dict | None = None
 
 
 class GeminiStoryEngine:
@@ -286,6 +287,7 @@ class GeminiStoryEngine:
             "hook_kicker": draft.hook_kicker,
             "on_screen_text": draft.on_screen_text,
             "key_visual": draft.key_visual,
+            "thumbnail": draft.thumbnail,
             "story_format": premise["format"],
             "premise": {**premise, "plan": draft.plan},
             "seo": self._generate_seo(title, niche, draft, premise),
@@ -584,6 +586,7 @@ Double quotes only around a spoken line. At most one word in ALL CAPS. No hashta
 * "comment_question": one short question that makes viewers comment their own choice, such as Would you have opened the door?
 * "search_tags": 8 to 12 lowercase phrases people type to find this story: the legend's name and spellings, its origin, the creature type.
 * "on_screen_text": up to 6 words naming the rule, or empty.
+* "thumbnail": the custom thumbnail, seen at stamp size on a grid by strangers who know nothing about the story. "text" is 2 to 4 words that name the threat or the rule and make sense with no context, such as NEVER WHISTLE HERE or THE REDCAP IS HUNGRY, never a fragment that needs the story. "accent" is the one word of text to show in red. "image_prompt" is one sentence for an extreme close-up of a single subject (the creature, the figure, or the terrified victim's face), centered and filling the frame, dark and lit from one side, with no text and no recognizable real people.
 
 ### Scenes:
 Give 9 to 12 "scenes" in story order, each matching the narration at that moment. "first_words" is the exact first four words of the sentence where the shot begins; the first scene begins at the very start. "query" is a 2 to 5 word Pexels stock video search for something common that actually exists on video, dark or at night where it fits (such as "empty train platform night" or "hand on door handle"). Each must be a different shot. Never search for impossible objects.
@@ -592,7 +595,7 @@ Give 9 to 12 "scenes" in story order, each matching the narration at that moment
 "key_visual" is the single most striking moment: "first_words" as above and "image_prompt", a one-sentence vertical cinematic description of it with no text and no recognizable real people.
 
 Respond with ONLY valid JSON in exactly this shape:
-{{"plan": {{"central_question": "", "answer": "", "protagonist_fate": "", "planted_clue": "", "central_object": ""}}, "hook": "<opening hook sentence only>", "hook_card": "", "hook_card_accent": "", "hook_kicker": "", "on_screen_text": "", "title": "", "title_alt_1": "", "title_alt_2": "", "description_teaser": "", "comment_question": "", "search_tags": [""], "scenes": [{{"first_words": "", "query": ""}}], "key_visual": {{"first_words": "", "image_prompt": ""}}, "script": "<story starting with the exact hook>"}}"""
+{{"plan": {{"central_question": "", "answer": "", "protagonist_fate": "", "planted_clue": "", "central_object": ""}}, "hook": "<opening hook sentence only>", "hook_card": "", "hook_card_accent": "", "hook_kicker": "", "on_screen_text": "", "title": "", "title_alt_1": "", "title_alt_2": "", "description_teaser": "", "comment_question": "", "search_tags": [""], "scenes": [{{"first_words": "", "query": ""}}], "key_visual": {{"first_words": "", "image_prompt": ""}}, "thumbnail": {{"text": "", "accent": "", "image_prompt": ""}}, "script": "<story starting with the exact hook>"}}"""
 
         response = self._generate_story_content(
             prompt,
@@ -639,6 +642,7 @@ Respond with ONLY valid JSON in exactly this shape:
         ]
         key_visual = self._locate_key_visual(story_body, parsed.get("key_visual"))
         hook_card = self._clean_hook_card(parsed.get("hook_card", ""))
+        hook_accent = self._clean_hook_accent(parsed.get("hook_card_accent", ""), hook_card)
 
         logger.info(
             "[GeminiStoryEngine] Generated niche=%s words=%d mode=%s cta='%s' hook='%s...' scene_queries=%s",
@@ -655,7 +659,8 @@ Respond with ONLY valid JSON in exactly this shape:
             on_screen_text=self._clean_on_screen_text(parsed.get("on_screen_text", "")),
             plan=plan,
             key_visual=key_visual,
-            hook_accent=self._clean_hook_accent(parsed.get("hook_card_accent", ""), hook_card),
+            hook_accent=hook_accent,
+            thumbnail=self._clean_thumbnail(parsed.get("thumbnail"), hook_card, hook_accent, key_visual),
             hook_kicker=self._clean_hook_kicker(parsed.get("hook_kicker", "")),
             description_teaser=self._clean_teaser(parsed.get("description_teaser", "")),
             comment_question=self._clean_comment_question(parsed.get("comment_question", "")),
@@ -829,6 +834,23 @@ Respond with ONLY valid JSON in exactly this shape:
             if target and re.sub(r"[^\w']", "", card_word).lower() == target:
                 return card_word
         return ""
+
+    @classmethod
+    def _clean_thumbnail(cls, raw, hook_card: str, hook_accent: str, key_visual: dict | None) -> dict | None:
+        """Thumbnail words and close-up prompt; falls back to the hook card and key visual."""
+        raw = raw if isinstance(raw, dict) else {}
+        words = re.sub(r"[^\w\s'?!.-]", "", str(raw.get("text") or "")).split()
+        if 2 <= len(words) <= 4:
+            text = " ".join(words)
+            accent = cls._clean_hook_accent(raw.get("accent", ""), text)
+        else:
+            text, accent = hook_card, hook_accent
+        if not text:
+            return None
+        prompt = str(raw.get("image_prompt") or "").strip()
+        if not prompt and key_visual:
+            prompt = str(key_visual.get("image_prompt") or "").strip()
+        return {"text": text, "accent": accent, "image_prompt": prompt}
 
     @staticmethod
     def _clean_hook_kicker(text) -> str:
