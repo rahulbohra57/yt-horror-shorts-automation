@@ -4,6 +4,7 @@ import httpx
 logger = logging.getLogger(__name__)
 
 TELEGRAM_API = "https://api.telegram.org/bot{token}/sendMessage"
+TELEGRAM_PHOTO_API = "https://api.telegram.org/bot{token}/sendPhoto"
 TELEGRAM_SET_WEBHOOK = "https://api.telegram.org/bot{token}/setWebhook"
 
 
@@ -31,6 +32,24 @@ class TelegramService:
         except Exception as e:
             logger.warning(f"Telegram notification failed: {e}")
 
+    async def send_photo(self, path: str, caption: str) -> None:
+        """Send an image with a caption; falls back to a text message if the photo fails."""
+        if not self._enabled:
+            logger.debug("Telegram not configured, skipping photo")
+            return
+        try:
+            with open(path, "rb") as photo:
+                async with httpx.AsyncClient(timeout=30) as client:
+                    resp = await client.post(
+                        TELEGRAM_PHOTO_API.format(token=self._token),
+                        data={"chat_id": self._chat_id, "caption": caption, "parse_mode": "HTML"},
+                        files={"photo": photo},
+                    )
+                    resp.raise_for_status()
+        except Exception as e:
+            logger.warning(f"Telegram photo failed, sending text instead: {e}")
+            await self.send(caption)
+
     async def notify_started(self, niche: str, job_id: str) -> None:
         await self.send(
             f"🎬 <b>Video creation started</b>\n"
@@ -38,13 +57,24 @@ class TelegramService:
             f"Job ID: <code>{job_id}</code>"
         )
 
-    async def notify_uploaded(self, title: str, youtube_url: str, niche: str) -> None:
-        await self.send(
+    async def notify_uploaded(
+        self, title: str, youtube_url: str, niche: str,
+        thumbnail_path: str | None = None, thumbnail_set: bool | None = None,
+    ) -> None:
+        text = (
             f"✅ <b>Video uploaded!</b>\n"
             f"🎞 {title}\n"
             f"Niche: <code>{niche}</code>\n"
             f"🔗 <a href=\"{youtube_url}\">{youtube_url}</a>"
         )
+        if not thumbnail_path:
+            await self.send(text)
+            return
+        status = (
+            "🖼 Thumbnail set on YouTube" if thumbnail_set
+            else "🖼 Thumbnail not set: upload this image in the YouTube app"
+        )
+        await self.send_photo(thumbnail_path, f"{text}\n{status}")
 
     async def notify_failed(self, job_id: str, niche: str, error: str) -> None:
         short_error = error[:400] if len(error) > 400 else error
