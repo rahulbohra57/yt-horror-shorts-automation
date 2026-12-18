@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 from PIL import Image
 
 from app.services.pexels_service import PexelsService
-from app.services.render_service import RenderService
+from app.services.render_service import THUMB_SAFE_ZONE, RenderService
 from app.services.tts_service import TTSService
 
 
@@ -173,3 +173,60 @@ def test_still_image_cuts_into_a_vertical_shot(tmp_path):
     renderer._cut_shot(str(still), 0.0, 1.0, "push_in", "eq=saturation=0.6", out)
     assert out.exists()
     assert abs(renderer._get_duration(str(out)) - 1.0) < 0.1
+
+
+def _bright_bbox(path, threshold=60):
+    img = Image.open(path).convert("L")
+    return img.point(lambda v: 255 if v > threshold else 0).getbbox()
+
+
+def _red_pixels(path):
+    return sum(1 for r, g, b in Image.open(path).convert("RGB").getdata() if r > 180 and g < 90 and b < 90)
+
+
+def _solid(tmp_path, size, color):
+    path = tmp_path / f"bg_{size[0]}x{size[1]}.png"
+    Image.new("RGB", size, color).save(path)
+    return str(path)
+
+
+def test_thumbnail_is_1080x1920_jpeg_under_2mb(tmp_path):
+    bg = _solid(tmp_path, (1024, 1024), (40, 40, 40))  # square, as Cloudflare returns
+    out = _renderer(tmp_path).render_thumbnail(bg, "The Redcap Is Hungry", "hungry", str(tmp_path / "t.jpg"))
+    img = Image.open(out)
+    assert img.format == "JPEG" and img.size == (1080, 1920)
+    assert Path(out).stat().st_size < 2 * 1024 * 1024
+
+
+def test_thumbnail_text_and_badge_stay_in_safe_zone(tmp_path):
+    bg = _solid(tmp_path, (1080, 1920), (0, 0, 0))
+    sx0, sy0, sx1, sy1 = THUMB_SAFE_ZONE
+    for text in ["Don't Open It", "Understandable Unforgivable Unspeakable Things"]:
+        out = _renderer(tmp_path).render_thumbnail(bg, text, "open", str(tmp_path / "t.jpg"), part=3)
+        x0, y0, x1, y1 = _bright_bbox(out)
+        assert x0 >= sx0 and y0 >= sy0 and x1 <= sx1 and y1 <= sy1, (text, (x0, y0, x1, y1))
+
+
+def test_thumbnail_accent_word_and_part_badge_are_red(tmp_path):
+    bg = _solid(tmp_path, (1080, 1920), (0, 0, 0))
+    renderer = _renderer(tmp_path)
+    plain = renderer.render_thumbnail(bg, "Don't Open It", "", str(tmp_path / "a.jpg"))
+    accent = renderer.render_thumbnail(bg, "Don't Open It", "open", str(tmp_path / "b.jpg"))
+    badge = renderer.render_thumbnail(bg, "Don't Open It", "", str(tmp_path / "c.jpg"), part=2)
+    assert _red_pixels(accent) > _red_pixels(plain) * 2
+    assert _red_pixels(badge) > _red_pixels(plain) * 1.5
+
+
+def test_opening_still_replaces_first_seconds_and_keeps_total_length():
+    shots = [("a.mp4", 4.0, "push_in"), ("b.mp4", 3.0, "pan_left")]
+    out = RenderService._with_opening_still(shots, "bg.jpg", 2.5)
+    assert out[0] == ("bg.jpg", 2.5, "push_in")
+    assert abs(sum(d for _, d, _ in out) - 7.0) < 1e-6
+    assert out[1][0] == "a.mp4" and abs(out[1][1] - 1.5) < 1e-6
+
+
+def test_opening_still_absorbs_a_tiny_remainder():
+    shots = [("a.mp4", 2.8, "pan_left"), ("b.mp4", 3.0, "tilt_up")]
+    out = RenderService._with_opening_still(shots, "bg.jpg", 2.5)
+    assert out[0][0] == "bg.jpg" and abs(out[0][1] - 2.8) < 1e-6
+    assert [s[0] for s in out[1:]] == ["b.mp4"]

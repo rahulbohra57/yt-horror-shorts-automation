@@ -52,6 +52,15 @@ _FORMAT_MARGIN_X = 70
 _FORMAT_Y = 190
 _FADE_SECONDS = 0.35
 
+# Custom thumbnail. Everything drawn stays inside the safe zone (x0, y0, x1, y1): the
+# central 4:5 band that survives YouTube's crops, clear of the Shorts feed buttons.
+THUMB_SAFE_ZONE = (90, 285, 990, 1635)
+_THUMB_FONT_START = 150
+_THUMB_FONT_MIN = 60
+_THUMB_MAX_LINES = 3
+_THUMB_BADGE_FONT_SIZE = 64
+_THUMB_MAX_BYTES = 2 * 1024 * 1024
+
 # Shots shrink from the longest to the shortest length as the story nears its climax.
 _SHOT_MAX_SECONDS = 4.5
 _SHOT_MIN_SECONDS = 2.0
@@ -142,7 +151,7 @@ class RenderService:
         word_timings: list = None, niche: str = "", cta: str = "",
         scenes: list[dict] = None, pacing: dict = None, hook_card: str = "",
         story_format: str = "", on_screen_text: str = "", end_card_text: str = "",
-        hook_accent: str = "", hook_kicker: str = "",
+        hook_accent: str = "", hook_kicker: str = "", opening_still: str = "",
     ) -> str:
         """
         Full pipeline:
@@ -160,7 +169,7 @@ class RenderService:
             story_words = len(script.split()) - len(cta.split())
             merged_bg = self._merge_and_crop_videos(
                 video_paths, audio_path, tmp, scenes=scenes, word_timings=word_timings,
-                pacing=pacing, niche=niche, story_words=story_words,
+                pacing=pacing, niche=niche, story_words=story_words, opening_still=opening_still,
             )
             composed = self._compose_overlays(
                 merged_bg, audio_path, tmp, pacing=pacing, hook_card=hook_card,
@@ -186,11 +195,14 @@ class RenderService:
     def _merge_and_crop_videos(
         self, video_paths: list[str], audio_path: str, tmp: str, scenes: list[dict] = None,
         word_timings: list = None, pacing: dict = None, niche: str = "", story_words: int = 0,
+        opening_still: str = "",
     ) -> str:
         audio_duration = self._get_duration(audio_path)
         story_end = pacing["story_end"] if pacing else audio_duration
         beats = self._scene_beats(video_paths, scenes, word_timings, story_end, story_words)
         shots = self._build_shot_list(beats, story_end, audio_duration)
+        if opening_still:
+            shots = self._with_opening_still(shots, opening_still, _HOOK_CARD_SECONDS)
         grade = _NICHE_GRADES.get(niche, _DEFAULT_GRADE)
 
         cursors: dict[str, float] = {}
@@ -269,6 +281,23 @@ class RenderService:
         if tail > 0.05:
             shots.append((beats[-1][0], tail, "static"))
         return shots
+
+    @staticmethod
+    def _with_opening_still(
+        shots: list[tuple[str, float, str]], still: str, seconds: float,
+    ) -> list[tuple[str, float, str]]:
+        """Show `still` for the first `seconds` (behind the hook card), keeping total length."""
+        rest = list(shots)
+        held = 0.0
+        while rest and held < seconds:
+            path, duration, move = rest.pop(0)
+            remainder = held + duration - seconds
+            if remainder >= 0.5:
+                rest.insert(0, (path, remainder, move))
+                held = seconds
+            else:
+                held += duration
+        return [(still, held, "push_in")] + rest
 
     def _next_source_start(
         self, path: str, duration: float, cursors: dict[str, float], durations: dict[str, float],
@@ -436,6 +465,74 @@ class RenderService:
             [(TARGET_W // 2 - 150, bottom + 22), (TARGET_W // 2 + 150, bottom + 34)], fill=_BLOOD_RED,
         )
         img.save(str(path))
+
+    def render_thumbnail(
+        self, background_path: str, text: str, accent: str, out_path: str, part: int | None = None,
+    ) -> str:
+        """Compose the custom Shorts thumbnail: graded background, huge words, red accent word."""
+        from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+
+        img = Image.open(background_path).convert("RGB")
+        scale = max(TARGET_W / img.width, TARGET_H / img.height)
+        img = img.resize((math.ceil(img.width * scale), math.ceil(img.height * scale)), Image.LANCZOS)
+        left, top = (img.width - TARGET_W) // 2, (img.height - TARGET_H) // 2
+        img = img.crop((left, top, left + TARGET_W, top + TARGET_H))
+        img = ImageEnhance.Brightness(img).enhance(0.75)
+        img = ImageEnhance.Color(img).enhance(0.7)
+        img = ImageEnhance.Contrast(img).enhance(1.15)
+        img = Image.composite(img, Image.new("RGB", img.size, (0, 0, 0)), self._vignette_mask(img.size))
+
+        draw = ImageDraw.Draw(img)
+        x0, y0, x1, _ = THUMB_SAFE_ZONE
+        y = y0 + 95
+        if part:
+            badge_font = self._load_font(_THUMB_BADGE_FONT_SIZE)
+            label = f"PART {part}"
+            box_w = self._text_width(draw, label, badge_font) + 56
+            box_h = int(_THUMB_BADGE_FONT_SIZE * 1.45)
+            bx, by = (TARGET_W - box_w) // 2, y0 + 15
+            draw.rectangle([(bx, by), (bx + box_w, by + box_h)], fill=_BLOOD_RED[:3])
+            text_top = draw.textbbox((0, 0), label, font=badge_font)[1]
+            draw.text((bx + 28, by + (box_h - _THUMB_BADGE_FONT_SIZE) // 2 - text_top // 2), label, font=badge_font, fill=(255, 255, 255))
+            y = by + box_h + 40
+
+        words = text.upper().split()
+        max_width = (x1 - x0) - 2 * 8  # leave room for the stroke
+        size = _THUMB_FONT_START
+        while True:
+            font = self._load_font(size)
+            rows = self._wrap_to_width(draw, words, font, max_width)
+            fits = all(self._text_width(draw, w, font) <= max_width for w in words) and len(rows) <= _THUMB_MAX_LINES
+            if fits or size <= _THUMB_FONT_MIN:
+                break
+            size -= 10
+
+        target = self._bare_word(accent) if accent.strip() else ""
+        accent_index = next((i for i, w in enumerate(words) if target and self._bare_word(w) == target), None)
+        space = self._text_width(draw, "A A", font) - 2 * self._text_width(draw, "A", font)
+        line_height = int(size * 1.18)
+        for row, indices in enumerate(rows):
+            widths = [self._text_width(draw, words[i], font) for i in indices]
+            x = (TARGET_W - sum(widths) - space * (len(indices) - 1)) // 2
+            for i, width in zip(indices, widths):
+                fill = _BLOOD_RED[:3] if i == accent_index else (255, 255, 255)
+                draw.text((x, y + row * line_height), words[i], font=font, fill=fill, stroke_width=8, stroke_fill=(0, 0, 0))
+                x += width + space
+        bottom = y + len(rows) * line_height
+        draw.rectangle([(TARGET_W // 2 - 150, bottom + 22), (TARGET_W // 2 + 150, bottom + 34)], fill=_BLOOD_RED[:3])
+
+        img.save(out_path, "JPEG", quality=90)
+        if Path(out_path).stat().st_size >= _THUMB_MAX_BYTES:
+            img.save(out_path, "JPEG", quality=80)
+        return out_path
+
+    @staticmethod
+    def _vignette_mask(size: tuple[int, int]):
+        """White in the middle, fading to dark grey at the corners."""
+        from PIL import Image, ImageFilter
+        small = Image.radial_gradient("L").resize((size[0] // 8, size[1] // 8))
+        mask = small.point(lambda v: max(0, min(255, int(255 - max(0, v - 90) * 1.4))))
+        return mask.resize(size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(4))
 
     def _render_end_card(self, text: str, path: Path) -> None:
         from PIL import Image
