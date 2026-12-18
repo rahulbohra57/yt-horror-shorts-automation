@@ -65,6 +65,51 @@ class YouTubeService:
         service.playlistItems().insert(part="snippet", body=body).execute()
         logger.info("Added video %s to playlist %s", video_id, playlist_id)
 
+    def set_thumbnail(self, video_id: str, image_path: str, wait_seconds: int = 300) -> bool:
+        """Set a custom thumbnail once YouTube has processed the upload. Never raises."""
+        try:
+            service = self._get_service()
+            self._wait_until_processed(service, video_id, wait_seconds)
+            for attempt in range(3):
+                try:
+                    service.thumbnails().set(
+                        videoId=video_id,
+                        media_body=MediaFileUpload(image_path, mimetype="image/jpeg"),
+                    ).execute()
+                    logger.info("Custom thumbnail set for %s", video_id)
+                    return True
+                except HttpError as e:
+                    if e.resp.status == 403:
+                        logger.warning(
+                            "Custom thumbnails not allowed for this channel yet; set it in the YouTube app"
+                        )
+                        return False
+                    if e.resp.status >= 500 and attempt < 2:
+                        sleep(20)
+                        continue
+                    raise
+        except Exception as e:
+            logger.warning("Setting thumbnail for %s failed (non-fatal): %s", video_id, str(e)[:300])
+        return False
+
+    def _wait_until_processed(self, service, video_id: str, wait_seconds: int) -> None:
+        """Poll until processing ends; YouTube may ignore a thumbnail set before then."""
+        waited = 0
+        while waited < wait_seconds:
+            try:
+                resp = service.videos().list(part="processingDetails", id=video_id).execute()
+            except Exception as e:
+                logger.info("Can't read processing status (%s); waiting briefly instead", str(e)[:120])
+                sleep(min(60, wait_seconds))
+                return
+            items = resp.get("items") or []
+            status = (items[0].get("processingDetails") or {}).get("processingStatus") if items else None
+            if status in ("succeeded", "failed", "terminated"):
+                return
+            step = min(15, wait_seconds - waited)
+            sleep(step)
+            waited += step
+
     def _find_playlist_id(self, service, name: str) -> str | None:
         token = None
         wanted = (name or "").strip().lower()
