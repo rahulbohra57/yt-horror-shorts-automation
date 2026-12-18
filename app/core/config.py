@@ -31,6 +31,10 @@ class Settings(BaseSettings):
     GEMINI_CHECK_MODEL: str = "gemini-2.5-flash-lite"
     AI_STILLS_ENABLED: bool = False
     AI_STILL_MODEL: str = "gemini-2.5-flash-image"
+    THUMBNAILS_ENABLED: bool = True
+    CLOUDFLARE_ACCOUNT_ID: str = ""
+    CLOUDFLARE_API_TOKEN: str = ""
+    CLOUDFLARE_IMAGE_MODEL: str = "@cf/black-forest-labs/flux-1-schnell"
     GDRIVE_SERVICE_ACCOUNT_JSON: str = ""
     GDRIVE_FOLDER_ID: str = ""
     CLOUDINARY_CLOUD_NAME: str = ""
