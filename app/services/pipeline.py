@@ -16,6 +16,7 @@ from app.services.gdrive_service import GDriveService
 from app.services.cloudinary_service import CloudinaryService
 from app.services.image_service import ImageService
 from app.services.series_service import SeriesService, SeriesAssignment
+from app.services.thumbnail_service import ThumbnailResult, ThumbnailService
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +69,17 @@ class Pipeline:
                 output_dir=settings.OUTPUT_DIR + "/stills",
             )
             if settings.AI_STILLS_ENABLED
+            else None
+        )
+        self.thumbnails = (
+            ThumbnailService(
+                self.renderer,
+                account_id=settings.CLOUDFLARE_ACCOUNT_ID,
+                api_token=settings.CLOUDFLARE_API_TOKEN,
+                model=settings.CLOUDFLARE_IMAGE_MODEL,
+                output_dir=settings.OUTPUT_DIR,
+            )
+            if settings.THUMBNAILS_ENABLED
             else None
         )
 
@@ -145,6 +157,7 @@ class Pipeline:
             if not video_paths:
                 raise RuntimeError("No videos could be fetched from Pexels")
             logger.info(f"[{job_id}] Downloaded {len(video_paths)} scene clips")
+            thumb = self._build_thumbnail(job_id, story, video_paths, scene_clips, assignment)
 
             logger.info(f"[{job_id}] Rendering video")
             update_status(JobStatus.RENDERING)
@@ -161,7 +174,11 @@ class Pipeline:
                 story_format=story.get("story_format", ""),
                 on_screen_text=story.get("on_screen_text", ""),
                 end_card_text=self._end_card_text(assignment, is_final_episode),
+                opening_still=thumb.background if thumb else "",
             )
+
+            if thumb and not upload:
+                logger.info(f"[{job_id}] Thumbnail (not uploaded): {thumb.thumbnail}")
 
             youtube_url = None
             gdrive_url = None
@@ -171,7 +188,12 @@ class Pipeline:
                 update_status(JobStatus.UPLOADING)
                 youtube_url = self.youtube.upload(video_path, story["seo"])
                 if youtube_url:
-                    await self.telegram.notify_uploaded(story["title"], youtube_url, effective_niche)
+                    thumbnail_set = self._publish_thumbnail(job_id, youtube_url, thumb)
+                    await self.telegram.notify_uploaded(
+                        story["title"], youtube_url, effective_niche,
+                        thumbnail_path=thumb.thumbnail if thumb else None,
+                        thumbnail_set=thumbnail_set,
+                    )
                     if assignment:
                         try:
                             playlist_id = self.series.get_playlist_id(session, assignment.series_id)
@@ -241,6 +263,28 @@ class Pipeline:
             update_status(JobStatus.FAILED, error_message=str(e)[:1000])
             await self.telegram.notify_failed(job_id, niche, str(e))
             return {"status": "failed", "error": str(e)}
+
+    def _build_thumbnail(
+        self, job_id: str, story: dict, video_paths: list[str], scene_clips: list[dict], assignment,
+    ) -> ThumbnailResult | None:
+        if not self.thumbnails:
+            return None
+        try:
+            part = assignment.episode_number if assignment else None
+            return self.thumbnails.build(story, video_paths, scene_clips, job_id, part=part)
+        except Exception as e:
+            logger.warning(f"[{job_id}] Thumbnail build failed (non-fatal): {e}")
+            return None
+
+    def _publish_thumbnail(self, job_id: str, youtube_url: str, thumb: ThumbnailResult | None) -> bool | None:
+        video_id = self._extract_video_id(youtube_url)
+        if not thumb or not video_id:
+            return None
+        try:
+            return self.youtube.set_thumbnail(video_id, thumb.thumbnail)
+        except Exception as e:
+            logger.warning(f"[{job_id}] Thumbnail upload failed (non-fatal): {e}")
+            return False
 
     async def _narrate(self, story: dict) -> tuple[str, list, dict | None]:
         """Voice the story and CTA with a pause between them when they can be separated."""

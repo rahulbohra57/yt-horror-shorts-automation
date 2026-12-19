@@ -216,3 +216,53 @@ def test_run_forwards_allow_new_series_to_series_assignment():
         asyncio.run(pipeline.run("horror", "1", mock_session, upload=False, series_mode=True, allow_new_series=True))
 
     pipeline.series.assign_short.assert_called_once_with(mock_session, mock_short, allow_new_series=True)
+
+
+def _thumb_pipeline():
+    from app.services.pipeline import Pipeline
+
+    with patch("app.services.pipeline.settings.GEMINI_API_KEY", "test-key"), \
+         patch("app.services.pipeline.GeminiStoryEngine"), \
+         patch("app.services.pipeline.PexelsService"), \
+         patch("app.services.pipeline.TTSService"), \
+         patch("app.services.pipeline.RenderService"), \
+         patch("app.services.pipeline.YouTubeService"):
+        pipeline = Pipeline()
+    pipeline.thumbnails = MagicMock()
+    return pipeline
+
+
+def test_build_thumbnail_passes_part_for_series_only():
+    pipeline = _thumb_pipeline()
+    assignment = MagicMock()
+    assignment.episode_number = 3
+    pipeline._build_thumbnail("1", {"thumbnail": {}}, ["a.mp4"], [], assignment)
+    assert pipeline.thumbnails.build.call_args.kwargs["part"] == 3
+    pipeline._build_thumbnail("1", {"thumbnail": {}}, ["a.mp4"], [], None)
+    assert pipeline.thumbnails.build.call_args.kwargs["part"] is None
+
+
+def test_build_thumbnail_swallows_errors():
+    pipeline = _thumb_pipeline()
+    pipeline.thumbnails.build.side_effect = RuntimeError("boom")
+    assert pipeline._build_thumbnail("1", {}, [], [], None) is None
+
+
+def test_build_thumbnail_none_when_disabled():
+    pipeline = _thumb_pipeline()
+    pipeline.thumbnails = None
+    assert pipeline._build_thumbnail("1", {}, [], [], None) is None
+
+
+def test_publish_thumbnail_sets_on_youtube():
+    from app.services.thumbnail_service import ThumbnailResult
+
+    pipeline = _thumb_pipeline()
+    thumb = ThumbnailResult(background="/tmp/bg.jpg", thumbnail="/tmp/t.jpg", source="stock")
+    pipeline.youtube.set_thumbnail.return_value = True
+    assert pipeline._publish_thumbnail("1", "https://youtube.com/shorts/abc123", thumb) is True
+    pipeline.youtube.set_thumbnail.assert_called_once_with("abc123", "/tmp/t.jpg")
+    assert pipeline._publish_thumbnail("1", "https://youtube.com/shorts/abc123", None) is None
+    assert pipeline._publish_thumbnail("1", "", thumb) is None
+    pipeline.youtube.set_thumbnail.side_effect = RuntimeError("boom")
+    assert pipeline._publish_thumbnail("1", "https://youtube.com/shorts/abc123", thumb) is False

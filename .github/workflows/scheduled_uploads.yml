@@ -161,6 +161,9 @@ jobs:
           SCHEDULER_ENABLED: "false"
           ALLOW_GTTS_FALLBACK: "true"
           AI_STILLS_ENABLED: ${{ vars.AI_STILLS_ENABLED || 'false' }}
+          THUMBNAILS_ENABLED: ${{ vars.THUMBNAILS_ENABLED || 'true' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p .data
