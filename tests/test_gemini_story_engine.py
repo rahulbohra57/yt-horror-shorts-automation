@@ -376,3 +376,10 @@ def test_call_gemini_asks_for_and_returns_thumbnail():
     assert '"thumbnail": {"text": "", "accent": "", "image_prompt": ""}' in prompt
     assert "extreme close-up" in prompt.lower()
     assert draft.thumbnail == {"text": "It Calls Back", "accent": "Calls", "image_prompt": "close-up of a cracked phone"}
+
+
+def test_curly_apostrophes_survive_card_and_thumbnail_cleaning():
+    assert GeminiStoryEngine._clean_hook_card("DON\u2019T OPEN IT") == "DON'T OPEN IT"
+    assert GeminiStoryEngine._clean_hook_kicker("If it\u2019s knocking") == "If it's knocking"
+    t = GeminiStoryEngine._clean_thumbnail({"text": "DON\u2019T OPEN IT", "accent": "don\u2019t"}, "", "", None)
+    assert t["text"] == "DON'T OPEN IT" and t["accent"] == "DON'T"

@@ -822,14 +822,19 @@ Respond with ONLY valid JSON in exactly this shape:
         return {"image_prompt": str(raw["image_prompt"]).strip(), "word_index": index}
 
     @staticmethod
-    def _clean_hook_card(text) -> str:
-        words = re.sub(r"[^\w\s'?!.-]", "", str(text or "")).split()
+    def _straight_quotes(text) -> str:
+        """Curly apostrophes become straight ones, so DON’T never turns into DONT."""
+        return str(text or "").replace("\u2019", "'").replace("\u2018", "'")
+
+    @classmethod
+    def _clean_hook_card(cls, text) -> str:
+        words = re.sub(r"[^\w\s'?!.-]", "", cls._straight_quotes(text)).split()
         return " ".join(words) if 2 <= len(words) <= 5 else ""
 
-    @staticmethod
-    def _clean_hook_accent(word, hook_card: str) -> str:
+    @classmethod
+    def _clean_hook_accent(cls, word, hook_card: str) -> str:
         """The card word to show in red; empty unless it really is one of the card's words."""
-        target = re.sub(r"[^\w']", "", str(word or "")).lower()
+        target = re.sub(r"[^\w']", "", cls._straight_quotes(word)).lower()
         for card_word in hook_card.split():
             if target and re.sub(r"[^\w']", "", card_word).lower() == target:
                 return card_word
@@ -839,7 +844,7 @@ Respond with ONLY valid JSON in exactly this shape:
     def _clean_thumbnail(cls, raw, hook_card: str, hook_accent: str, key_visual: dict | None) -> dict | None:
         """Thumbnail words and close-up prompt; falls back to the hook card and key visual."""
         raw = raw if isinstance(raw, dict) else {}
-        words = re.sub(r"[^\w\s'?!.-]", "", str(raw.get("text") or "")).split()
+        words = re.sub(r"[^\w\s'?!.-]", "", cls._straight_quotes(raw.get("text"))).split()
         if 2 <= len(words) <= 4:
             text = " ".join(words)
             accent = cls._clean_hook_accent(raw.get("accent", ""), text)
@@ -852,9 +857,9 @@ Respond with ONLY valid JSON in exactly this shape:
             prompt = str(key_visual.get("image_prompt") or "").strip()
         return {"text": text, "accent": accent, "image_prompt": prompt}
 
-    @staticmethod
-    def _clean_hook_kicker(text) -> str:
-        words = re.sub(r"[^\w\s',?!.-]", "", str(text or "")).split()
+    @classmethod
+    def _clean_hook_kicker(cls, text) -> str:
+        words = re.sub(r"[^\w\s',?!.-]", "", cls._straight_quotes(text)).split()
         return " ".join(words) if len(words) <= 8 else ""
 
     @staticmethod
