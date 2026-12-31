@@ -66,6 +66,10 @@ _SHOT_MAX_SECONDS = 4.5
 _SHOT_MIN_SECONDS = 2.0
 _BEAT_MIN_SECONDS = 0.8
 _CLIMAX_PROGRESS = 0.7
+# Stock night footage is often almost black on a phone. Shots darker than the target (mean
+# brightness, 0 to 1) are lifted before the grade; the cap keeps noise from showing.
+_TARGET_BRIGHTNESS = 0.24
+_MAX_LIFT = 2.0
 _CAMERA_MOVES = ["push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down"]
 
 # Near-lossless between steps, so only the single final encode costs quality.
@@ -335,12 +339,33 @@ class RenderService:
         }[move]
         return f"zoompan=z='{z}':x='{x}':y='{y}':d=1:s={TARGET_W}x{TARGET_H}:fps=30"
 
+    def _brightness_filter(self, path: str, start: float, duration: float) -> str:
+        """A gamma lift for a dark shot, or "" when it is bright enough or can't be measured."""
+        seek = [] if self._is_image(path) else ["-ss", f"{start:.2f}"]
+        try:
+            result = subprocess.run(
+                ["ffmpeg", "-v", "error", *seek, "-t", f"{min(duration, 3.0):.2f}", "-i", path,
+                 "-vf", "fps=2,scale=64:-2,format=yuv420p,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-",
+                 "-an", "-f", "null", "-"],
+                capture_output=True, text=True, timeout=30, check=True,
+            )
+            levels = [float(v) for v in re.findall(r"YAVG=([\d.]+)", result.stdout)]
+            brightness = (sum(levels) / len(levels) - 16) / 219
+        except Exception as e:
+            logger.info(f"Brightness check skipped: {str(e)[:120]}")
+            return ""
+        if brightness >= _TARGET_BRIGHTNESS:
+            return ""
+        lift = math.log(max(brightness, 0.01)) / math.log(_TARGET_BRIGHTNESS)
+        return f"eq=gamma={min(lift, _MAX_LIFT):.2f},"
+
     def _cut_shot(self, path: str, start: float, duration: float, move: str, grade: str, out: Path) -> None:
         # Scaling up first gives the camera half-pixel steps, so slow moves stay smooth.
         vf = (
             f"fps=30,scale={TARGET_W * 2}:{TARGET_H * 2}:force_original_aspect_ratio=increase:flags=bicubic,"
             f"crop={TARGET_W * 2}:{TARGET_H * 2},setsar=1,"
-            f"{self._camera_filter(move, duration)},setsar=1,{grade}"
+            f"{self._camera_filter(move, duration)},setsar=1,"
+            f"{self._brightness_filter(path, start, duration)}{grade}"
         )
         if self._is_image(path):
             source = ["-loop", "1", "-framerate", "30", "-t", f"{duration + 0.3:.3f}", "-i", path]

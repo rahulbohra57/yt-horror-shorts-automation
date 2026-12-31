@@ -350,3 +350,51 @@ def test_history_window_covers_the_whole_bank_many_times():
     from app.services.pipeline import RECENT_PREMISE_LIMIT
     # a 4-part series stores its legend four times, so leave plenty of room
     assert RECENT_PREMISE_LIMIT >= len(LEGENDS) * 4 * len(LEGEND_ANGLES)
+
+
+def test_scenes_bunched_at_the_start_are_spread_over_the_whole_story():
+    """Short 66: every cue matched the first third, so one clip looped for 30 seconds."""
+    story = " ".join(f"w{i}" for i in range(155))
+    scenes = GeminiStoryEngine._locate_scenes(story, [
+        {"first_words": f"w{i} w{i + 1} w{i + 2}", "query": f"q{i}"} for i in range(0, 48, 4)
+    ])
+    starts = [s["word_index"] for s in scenes]
+    assert [s["query"] for s in scenes] == [f"q{i}" for i in range(0, 48, 4)]
+    assert starts[0] == 0
+    assert max(b - a for a, b in zip(starts, starts[1:] + [155])) <= 14
+
+
+def test_well_spaced_scenes_keep_their_anchors():
+    story = " ".join(f"w{i}" for i in range(100))
+    scenes = GeminiStoryEngine._locate_scenes(story, [
+        {"first_words": f"w{i} w{i + 1} w{i + 2}", "query": f"q{i}"} for i in (0, 22, 41, 66, 80)
+    ])
+    assert [s["word_index"] for s in scenes] == [0, 22, 41, 66, 80]
+
+
+_STALE = ["At midnight a dead man left footsteps in the hallway beside the grave."]
+_LEGEND_STORY = "Never answer at midnight. The dead stand by the grave and their footsteps fill the hallway."
+
+
+def test_legend_is_not_rejected_for_sharing_common_horror_words():
+    engine = _engine({**_reply(_LEGEND_STORY), "hook": "Never answer at midnight."})
+    engine._enforce_quality = lambda *args: None
+    draft = engine._call_gemini(
+        "horror", _STALE, premise=pick_premise("horror"), quality=QUALITY_STRICT,
+    )
+    assert draft.script.startswith("Never answer")
+    assert "CONCEPT FRESHNESS" not in engine._model.prompts[-1]
+
+
+def test_original_premise_still_checks_for_repeated_concepts():
+    engine = _engine({**_reply(_LEGEND_STORY), "hook": "Never answer at midnight."})
+    engine._enforce_quality = lambda *args: None
+    premise = {**pick_original_premise("horror"), "setting": "a ship", "threat": "a song"}
+    with pytest.raises(ValueError, match="Concept overlap"):
+        engine._call_gemini("horror", _STALE, premise=premise, quality=QUALITY_STRICT)
+
+
+def test_prompt_asks_to_keep_apostrophes():
+    engine = _engine(_reply())
+    engine._call_gemini("horror", [])
+    assert "Keep every apostrophe" in engine._model.prompts[-1]

@@ -183,6 +183,8 @@ MODE_FINALE = "finale"
 STRICT_WORD_RANGE = (155, 210)
 RELAXED_WORD_RANGE = (140, 230)
 MAX_SCENES = 12
+# About 11 seconds of narration. A longer gap means one clip loops while viewers leave.
+MAX_SCENE_GAP_WORDS = 35
 # The hook opening that may not repeat a recent one, in words.
 OPENING_WORDS_COMPARED = 3
 # YouTube rejects tag lists over 500 characters.
@@ -451,8 +453,10 @@ class GeminiStoryEngine:
                 + "\n".join(recent_openings)
             )
         # A series must reuse its own threat and objects, so novelty rules only apply to one-offs.
+        # Legends already rotate by name and angle, and words like "midnight" or "grave" belong to
+        # them: checking those threw away good drafts until the writing model ran out of quota.
         blocked_tags: set[str] = set()
-        if not is_series:
+        if not is_series and not legend_details(premise):
             blocked_tags = blocked_tags_override if blocked_tags_override is not None else self._recent_concept_tags(recent_scripts[:30])
             blocked_tags = blocked_tags - self._concept_tags(f"{premise['setting']} {premise['threat']}")
         if blocked_tags:
@@ -556,7 +560,7 @@ class GeminiStoryEngine:
 * Short, concrete sentences. Plain words a listener follows on the first hearing. No lists of names, no jargon, no explaining the theme.
 {ending_requirement}
 * DO NOT include any CTA, subscribe line, or sign-off.
-* DO NOT use ellipsis, em dashes, asterisks, quotation marks, or markdown in the script.
+* DO NOT use ellipsis, em dashes, asterisks, quotation marks, or markdown in the script. Keep every apostrophe in possessives and contractions (Rohit's lamp, don't).
 
 ### Structure (strict):
 
@@ -589,7 +593,7 @@ Double quotes only around a spoken line. At most one word in ALL CAPS. No hashta
 * "thumbnail": the custom thumbnail, seen at stamp size on a grid by strangers who know nothing about the story. "text" is 2 to 4 words that name the threat or the rule and make sense with no context, such as NEVER WHISTLE HERE or THE REDCAP IS HUNGRY, never a fragment that needs the story. "accent" is the one word of text to show in red. "image_prompt" is one sentence for an extreme close-up of a single subject (the creature, the figure, or the terrified victim's face), centered and filling the frame, dark and lit from one side, with no text and no recognizable real people.
 
 ### Scenes:
-Give 9 to 12 "scenes" in story order, each matching the narration at that moment. "first_words" is the exact first four words of the sentence where the shot begins; the first scene begins at the very start. "query" is a 2 to 5 word Pexels stock video search for something common that actually exists on video, dark or at night where it fits (such as "empty train platform night" or "hand on door handle"). Each must be a different shot. Never search for impossible objects.
+Give 9 to 12 "scenes" in story order, each matching the narration at that moment. "first_words" is the exact first four words of the sentence where the shot begins; the first scene begins at the very start. "query" is a 2 to 5 word Pexels stock video search for something common that actually exists on video, dark or at night where it fits (such as "empty train platform night" or "hand on door handle"). Each must be a different shot. Spread them evenly from the first sentence to the last; never bunch them at the start. Never search for impossible objects.
 
 ### Key visual:
 "key_visual" is the single most striking moment: "first_words" as above and "image_prompt", a one-sentence vertical cinematic description of it with no text and no recognizable real people.
@@ -805,6 +809,10 @@ Respond with ONLY valid JSON in exactly this shape:
             for k in range(i, j):
                 indices[k] = int(left + step * (k - i + 1))
             i = j
+        gaps = [b - a for a, b in zip(indices, indices[1:] + [len(tokens)])]
+        if max(gaps) > MAX_SCENE_GAP_WORDS:
+            logger.warning("[GeminiStoryEngine] Scenes left a %d-word gap; spreading them evenly", max(gaps))
+            indices = [len(tokens) * k // len(indices) for k in range(len(indices))]
         scenes, last = [], -1
         for s, index in zip(cleaned, indices):
             if index > last:

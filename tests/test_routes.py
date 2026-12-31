@@ -1,3 +1,5 @@
+from unittest.mock import AsyncMock
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -33,7 +35,10 @@ def test_list_shorts_empty_or_list(client):
     assert isinstance(resp.json(), list)
 
 
-def test_generate_endpoint_creates_job(client):
+def test_generate_endpoint_creates_job(client, monkeypatch):
+    # The endpoint starts the job in the background; the real one spends Gemini quota.
+    from app.services.pipeline import Pipeline
+    monkeypatch.setattr(Pipeline, "run", AsyncMock(return_value={"status": "done"}))
     resp = client.post("/api/generate", json={"niche": "horror", "upload": False})
     assert resp.status_code == 200
     data = resp.json()

@@ -33,7 +33,11 @@ def test_shots_cover_full_duration_and_quicken_near_the_end(tmp_path):
 
 def test_camera_never_repeats_a_move_before_the_climax(tmp_path):
     shots = _renderer(tmp_path)._build_shot_list([("a.mp4", 0.0, 40.0)], 40.0, 40.0)
-    early = [s[2] for s in shots if s[2] != "push_in"]
+    early, at = [], 0.0
+    for _, duration, move in shots:
+        if at / 40.0 < 0.7:
+            early.append(move)
+        at += duration
     assert all(a != b for a, b in zip(early, early[1:]))
 
 
@@ -230,3 +234,27 @@ def test_opening_still_absorbs_a_tiny_remainder():
     out = RenderService._with_opening_still(shots, "bg.jpg", 2.5)
     assert out[0][0] == "bg.jpg" and abs(out[0][1] - 2.8) < 1e-6
     assert [s[0] for s in out[1:]] == ["b.mp4"]
+
+
+def _luma(path) -> float:
+    with Image.open(path) as img:
+        pixels = list(img.convert("L").getdata())
+    return sum(pixels) / len(pixels)
+
+
+def _shot_luma(tmp_path, level: int) -> float:
+    source = tmp_path / f"src{level}.png"
+    Image.new("RGB", (108, 192), (level, level, level)).save(source)
+    out, frame = tmp_path / f"shot{level}.mp4", tmp_path / f"frame{level}.png"
+    _renderer(tmp_path)._cut_shot(str(source), 0.0, 0.2, "static", "null", out)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-frames:v", "1", str(frame)], check=True)
+    return _luma(frame)
+
+
+def test_dark_shot_is_lifted_and_bright_shot_is_left_alone(tmp_path):
+    assert _shot_luma(tmp_path, 25) > 45
+    assert abs(_shot_luma(tmp_path, 120) - 120) < 6
+
+
+def test_unreadable_brightness_never_blocks_a_shot(tmp_path):
+    assert _renderer(tmp_path)._brightness_filter(str(tmp_path / "missing.mp4"), 0.0, 2.0) == ""
